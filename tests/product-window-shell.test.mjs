@@ -36,17 +36,18 @@ test('product shell respects reduced-motion preferences', () => {
 
 test('long product work areas remain vertically reachable inside the product window', () => {
   const panels = ['todo-content', 'lists-main', 'forms-main', 'planner-main', 'database-main', 'workspace-main'];
+  const selectorStart = css.indexOf('html.is-product-window .todo-content,');
+  assert.ok(selectorStart >= 0, 'the six long work areas must be grouped in the product-window shell');
+  const open = css.indexOf('{', selectorStart);
+  const close = css.indexOf('}', open);
+  assert.ok(close > open, 'the long-content scroll rule must be closed');
+  const selectors = css.slice(selectorStart, open);
+  const declarations = css.slice(open + 1, close);
   for (const panel of panels) {
-    const selector = `html.is-product-window .${panel} {`;
-    const start = css.indexOf(selector);
-    assert.ok(start >= 0, `${panel} must have a bounded product-window scroll rule`);
-    const open = css.indexOf('{', start);
-    const close = css.indexOf('}', open);
-    assert.ok(close > open, `${panel} scroll rule must be closed`);
-    const declarations = css.slice(open + 1, close);
-    assert.ok(declarations.includes('min-height: 0'));
-    assert.ok(declarations.includes('min-height: 0'));
+    assert.ok(selectors.includes(`html.is-product-window .${panel}`), `${panel} must use the shared scroll rule`);
   }
+  assert.ok(declarations.includes('min-height: 0'), 'long work areas must be able to shrink inside the window');
+  assert.ok(declarations.includes('overflow-y: auto'), 'long work areas must provide vertical scrolling');
 });
 
 test('compact navigation preserves the Help link as an icon-only footer item', () => {
