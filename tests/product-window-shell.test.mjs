@@ -32,3 +32,20 @@ test('product shell respects reduced-motion preferences', () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.match(css, /transition-duration:\s*\.01ms\s*!important/i);
 });
+
+
+test('long product work areas remain vertically reachable inside the product window', () => {
+  const panels = ['todo-content', 'lists-main', 'forms-main', 'planner-main', 'database-main', 'workspace-main'];
+  for (const panel of panels) {
+    const match = css.match(new RegExp(`html\\\\.is-product-window \\\\.${panel}\\\\s*\\\\{([^}]*)\\\\}`));
+    assert.ok(match, `${panel} must have a bounded product-window scroll rule`);
+    assert.match(match[1], /min-height:\\s*0/i);
+    assert.match(match[1], /overflow-y:\\s*auto/i);
+  }
+});
+
+test('compact navigation preserves the Help link as an icon-only footer item', () => {
+  assert.match(css, /html\\.is-product-window \\\.sidebar\\.is-compact \\\.sidebar-bottom\\s*\\{[^}]*display:\\s*flex\\s*!important/s);
+  assert.match(css, /html\\.is-product-window \\\.sidebar\\.is-compact \\\.sidebar-bottom > :not\\(\\.help-nav\\)\\s*\\{[^}]*display:\\s*none\\s*!important/s);
+  assert.match(css, /html\\.is-product-window \\\.sidebar\\.is-compact \\\.sidebar-bottom \\\.help-nav\\s*\\{/);
+});
