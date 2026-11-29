@@ -69,3 +69,16 @@ A non-decorative placeholder must have an accessible name. Decorative art is hid
 ## Offline and release boundary
 
 The component uses only local SVG files. It does not download images, call AI providers, upload customer content, use telemetry, or rely on Brightdesk-Services. Local bundling remains subject to Brightdesk-Assets asset approval; adding files to this package does not bypass that gate.
+
+
+## Classic-script integration for Electron product windows
+
+For existing renderer pages that use classic script tags, use the browser entry rather than changing the entire product to JavaScript modules:
+
+    <link rel="stylesheet" href="vendor/brightdesk-design-system/css/tokens.css">
+    <link rel="stylesheet" href="vendor/brightdesk-design-system/css/placeholder.css">
+    <script src="vendor/brightdesk-design-system/components/placeholder.browser.js"></script>
+
+Keep the `assets/placeholders/` folder beside the browser entry under the same local vendor directory. The script registers `window.BrightdeskPlaceholder` and exposes `createPlaceholder()`. Its image URLs are resolved relative to the local script file. It does not need a remote URL, network access, module-loader change or runtime service.
+
+The ESM entry remains available at `@conz20/brightdesk-design-system/placeholder`; the classic browser entry is available at `@conz20/brightdesk-design-system/placeholder/browser`. Both provide the same placeholder kinds and accessible output contract.
