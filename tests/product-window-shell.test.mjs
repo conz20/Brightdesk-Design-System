@@ -4,6 +4,17 @@ import fs from 'node:fs';
 
 const css = fs.readFileSync(new URL('../css/product-window.css', import.meta.url), 'utf8');
 
+test('product-only sidebar toggle stays hidden outside individual product windows', () => {
+  const outsideIndex = css.indexOf('html:not(.is-product-window) .sidebar-toggle {');
+  assert.ok(outsideIndex >= 0, 'outside product windows the toggle must be explicitly hidden');
+  const outsideRule = css.slice(outsideIndex, css.indexOf('}', outsideIndex));
+  assert.match(outsideRule, /display:\s*none\s*!important/i);
+  const productIndex = css.indexOf('html.is-product-window .sidebar-toggle {');
+  assert.ok(productIndex >= 0, 'individual product windows must have a visible toggle rule');
+  const productRule = css.slice(productIndex, css.indexOf('}', productIndex));
+  assert.match(productRule, /display:\s*grid/i);
+});
+
 test('compact product navigation keeps labels available to assistive technology', () => {
   const match = css.match(/html\.is-product-window \.sidebar\.is-compact \.nav > span\s*\{([^}]*)\}/);
   assert.ok(match, 'compact navigation label rule must exist');
