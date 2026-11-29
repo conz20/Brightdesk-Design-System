@@ -90,3 +90,8 @@ The reusable design-system JavaScript and CSS sources are prepared as the scoped
 Publishing is release-gated. Pull requests and ordinary pushes run quality checks only. An explicitly published GitHub Release with a `v*` tag triggers `.github/workflows/publish-github-package.yml`, which reruns the Node.js 24.22.3 verification suite before publishing with the repository-scoped `GITHUB_TOKEN`. No personal access token or external registry credential is stored.
 
 The GitHub package is an additional developer/CI distribution route. Brightdesk desktop products continue to use checked-in local copies of shared CSS and JavaScript so installed products remain offline-capable and do not require a package registry at runtime. This setup does not publish the package or create the Brightdesk 0.1.0 product release.
+
+
+## Product-window content and Help access
+
+The fixed-height product-window shell gives long work areas their own vertical scroll region (To Do, Lists, Forms, Planner, Database and Workspace). Product-specific tables and boards may keep their own inner horizontal scrollers. In compact navigation, the customer Help destination remains available as an icon-only footer link with its accessible name; other footer details may be hidden.
