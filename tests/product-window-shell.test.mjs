@@ -37,15 +37,27 @@ test('product shell respects reduced-motion preferences', () => {
 test('long product work areas remain vertically reachable inside the product window', () => {
   const panels = ['todo-content', 'lists-main', 'forms-main', 'planner-main', 'database-main', 'workspace-main'];
   for (const panel of panels) {
-    const match = css.match(new RegExp(`html\\\\.is-product-window \\\\.${panel}\\\\s*\\\\{([^}]*)\\\\}`));
-    assert.ok(match, `${panel} must have a bounded product-window scroll rule`);
-    assert.match(match[1], /min-height:\\s*0/i);
-    assert.match(match[1], /overflow-y:\\s*auto/i);
+    const selector = `html.is-product-window .${panel} {`;
+    const start = css.indexOf(selector);
+    assert.ok(start >= 0, `${panel} must have a bounded product-window scroll rule`);
+    const open = css.indexOf('{', start);
+    const close = css.indexOf('}', open);
+    assert.ok(close > open, `${panel} scroll rule must be closed`);
+    const declarations = css.slice(open + 1, close);
+    assert.match(declarations, /min-height:\\s*0/i);
+    assert.match(declarations, /overflow-y:\\s*auto/i);
   }
 });
 
 test('compact navigation preserves the Help link as an icon-only footer item', () => {
-  assert.match(css, /html\\.is-product-window \\\.sidebar\\.is-compact \\\.sidebar-bottom\\s*\\{[^}]*display:\\s*flex\\s*!important/s);
-  assert.match(css, /html\\.is-product-window \\\.sidebar\\.is-compact \\\.sidebar-bottom > :not\\(\\.help-nav\\)\\s*\\{[^}]*display:\\s*none\\s*!important/s);
-  assert.match(css, /html\\.is-product-window \\\.sidebar\\.is-compact \\\.sidebar-bottom \\\.help-nav\\s*\\{/);
+  const footerStart = css.indexOf('html.is-product-window .sidebar.is-compact .sidebar-bottom {');
+  const otherFooterStart = css.indexOf('html.is-product-window .sidebar.is-compact .sidebar-bottom > :not(.help-nav) {');
+  const helpStart = css.indexOf('html.is-product-window .sidebar.is-compact .sidebar-bottom .help-nav {');
+  assert.ok(footerStart >= 0, 'compact sidebar must retain its Help footer');
+  assert.ok(otherFooterStart > footerStart, 'non-Help footer details may be hidden');
+  assert.ok(helpStart > otherFooterStart, 'the Help link must have its own compact layout');
+  const footerRule = css.slice(footerStart, css.indexOf('}', footerStart));
+  const otherFooterRule = css.slice(otherFooterStart, css.indexOf('}', otherFooterStart));
+  assert.match(footerRule, /display:\\s*flex\\s*!important/i);
+  assert.match(otherFooterRule, /display:\\s*none\\s*!important/i);
 });
