@@ -90,3 +90,15 @@ The reusable design-system JavaScript and CSS sources are prepared as the scoped
 Publishing is release-gated. Pull requests and ordinary pushes run quality checks only. An explicitly published GitHub Release with a `v*` tag triggers `.github/workflows/publish-github-package.yml`, which reruns the Node.js 24.22.3 verification suite before publishing with the repository-scoped `GITHUB_TOKEN`. No personal access token or external registry credential is stored.
 
 The GitHub package is an additional developer/CI distribution route. Brightdesk desktop products continue to use checked-in local copies of shared CSS and JavaScript so installed products remain offline-capable and do not require a package registry at runtime. This setup does not publish the package or create the Brightdesk 0.1.0 product release.
+
+
+## Placeholder components
+
+- `components/placeholder.js` provides a framework-neutral, accessible placeholder for image, document, spreadsheet, presentation, avatar, video, audio and generic-file previews.
+- `css/placeholder.css` provides compact, regular and large layouts using shared Brightdesk design tokens.
+- The component resolves artwork from local package-relative SVG files. It does not call a remote image service or require network access.
+- `docs/PLACEHOLDER_COMPONENTS.md` documents usage, accessibility and offline packaging.
+- `tests/placeholder.test.mjs` covers supported types, local asset paths, accessible names, decorative behavior, safe text insertion and invalid options.
+- Artwork source paths and Git blob IDs are recorded in `assets/PLACEHOLDER-ASSETS.md`. Brightdesk-Assets remains the canonical source. Package copies are not customer-release approved until the separate asset-governance gate is complete.
+
+Load `css/tokens.css` before `css/placeholder.css`, then import `createPlaceholder` from `@conz20/brightdesk-design-system/placeholder`. Keep the module and `assets/placeholders/` directory together in the packaged application.
