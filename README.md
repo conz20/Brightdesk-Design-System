@@ -36,7 +36,7 @@ The Suite itself does not receive the product-window class. Its Home, Apps, File
 
 ![Brightdesk navigation states](assets/navigation-states.svg)
 
-The Suite uses a fixed 192 px labelled rail with no expand/collapse control. Individual product windows use the adaptive states above. The reference SVG is original Brightdesk design artwork, not a screenshot from a running desktop build.
+The Brightdesk Suite Home, Apps and Files shell uses its own fixed **76 px** rail, with no product-window expand/collapse control. The Suite rail is not the individual product-window rail. Individual standalone product windows use the adaptive **232 px expanded / 76 px compact** states above. Inside product workspaces, six contextual task-navigation sidebars (To Do, Lists, Forms, Planner, Database and Workspace) use a separate **192 px** desktop column; these are inner workspace panels, not the Suite rail or the outer product-window rail. At narrow desktop widths, those inner workspaces stack their navigation above the content. The reference SVG is original Brightdesk design artwork, not a screenshot from a running desktop build.
 
 ## Product workspace orientation
 
