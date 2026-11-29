@@ -8,12 +8,14 @@
   },
   "exports": {
     "./font-picker": "./components/font-picker.js",
+    "./placeholder": "./components/placeholder.js",
     "./styles/*": "./css/*"
   },
   "files": [
     "components/",
     "css/",
     "assets/navigation-states.svg",
+    "assets/placeholders/",
     "README.md"
   ],
   "repository": {
@@ -24,7 +26,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
-    "check": "node --check components/font-picker.js && node --check tests/font-picker.test.js && node --check tests/motion-foundation.test.mjs",
+    "check": "node --check components/font-picker.js && node --check tests/font-picker.test.js && node --check tests/motion-foundation.test.mjs && node --check components/placeholder.js && node --check tests/placeholder.test.mjs",
     "test": "node --test",
     "verify": "npm run check && npm test"
   }
