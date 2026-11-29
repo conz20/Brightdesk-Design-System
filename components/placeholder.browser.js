@@ -96,8 +96,8 @@
     image.src = new URL(ASSET_FILES[kind], assetBase).href;
     image.alt = '';
     image.draggable = false;
-    image.loading = 'lazy';
-    image.decoding = 'async';
+    image.setAttribute('loading', 'lazy');
+    image.setAttribute('decoding', 'async');
     image.setAttribute('aria-hidden', 'true');
     root.append(image);
 
