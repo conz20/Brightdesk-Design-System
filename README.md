@@ -99,6 +99,6 @@ The GitHub package is an additional developer/CI distribution route. Brightdesk 
 - The component resolves artwork from local package-relative SVG files. It does not call a remote image service or require network access.
 - `docs/PLACEHOLDER_COMPONENTS.md` documents usage, accessibility and offline packaging.
 - `tests/placeholder.test.mjs` covers supported types, local asset paths, accessible names, decorative behavior, safe text insertion and invalid options.
-- Artwork source paths and Git blob IDs are recorded in `assets/PLACEHOLDER-ASSETS.md`. Brightdesk-Assets remains the canonical source. Package copies are not customer-release approved until the separate asset-governance gate is complete.
+- Artwork source paths and Git blob IDs are recorded in `assets/PLACEHOLDER-ASSETS.md`. Brightdesk-Assets remains the canonical source. The eight SVGs are approved for local bundling across Brightdesk Suite and all ten products; the approval and provenance are recorded in its asset manifest and rights register.
 
 Load `css/tokens.css` before `css/placeholder.css`, then import `createPlaceholder` from `@conz20/brightdesk-design-system/placeholder`. Keep the module and `assets/placeholders/` directory together in the packaged application.
