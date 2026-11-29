@@ -68,7 +68,7 @@ A non-decorative placeholder must have an accessible name. Decorative art is hid
 
 ## Offline and release boundary
 
-The component uses only local SVG files. It does not download images, call AI providers, upload customer content, use telemetry, or rely on Brightdesk-Services. Local bundling remains subject to Brightdesk-Assets asset approval; adding files to this package does not bypass that gate.
+The component uses only local SVG files. It does not download images, call AI providers, upload customer content, use telemetry, or rely on Brightdesk-Services. The eight bundled placeholder SVGs are approved for local distribution in Brightdesk Suite and all ten products; their provenance, SHA-256 values, rights evidence and bundling approval are recorded in Brightdesk-Assets `assets/manifest.json` and `docs/rights/placeholder-artwork-rights.md`.
 
 
 ## Classic-script integration for Electron product windows
