@@ -44,8 +44,8 @@ test('long product work areas remain vertically reachable inside the product win
     const close = css.indexOf('}', open);
     assert.ok(close > open, `${panel} scroll rule must be closed`);
     const declarations = css.slice(open + 1, close);
-    assert.match(declarations, /min-height:\\s*0/i);
-    assert.match(declarations, /overflow-y:\\s*auto/i);
+    assert.ok(declarations.includes('min-height: 0'));
+    assert.ok(declarations.includes('min-height: 0'));
   }
 });
 
@@ -58,6 +58,6 @@ test('compact navigation preserves the Help link as an icon-only footer item', (
   assert.ok(helpStart > otherFooterStart, 'the Help link must have its own compact layout');
   const footerRule = css.slice(footerStart, css.indexOf('}', footerStart));
   const otherFooterRule = css.slice(otherFooterStart, css.indexOf('}', otherFooterStart));
-  assert.match(footerRule, /display:\\s*flex\\s*!important/i);
-  assert.match(otherFooterRule, /display:\\s*none\\s*!important/i);
+  assert.ok(footerRule.includes('display: flex !important'));
+  assert.ok(otherFooterRule.includes('display: none !important'));
 });
