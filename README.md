@@ -36,7 +36,7 @@ The Suite itself does not receive the product-window class. Its Home, Apps, File
 
 ![Brightdesk navigation states](assets/navigation-states.svg)
 
-The Suite uses a fixed 192 px labelled rail with no expand/collapse control. Individual product windows use the adaptive states above. The reference SVG is original Brightdesk design artwork, not a screenshot from a running desktop build.
+The Suite's Home, Apps and Files screens use their own fixed 76 px navigation rail. Suite product-management and workspace navigation are separate layouts and do not use the individual-product window shell. Individual product windows use the adaptive states above. The reference SVG is original Brightdesk design artwork, not a screenshot from a running desktop build.
 
 ## Product workspace orientation
 
