@@ -36,7 +36,7 @@ The Suite itself does not receive the product-window class. Its Home, Apps, File
 
 ![Brightdesk navigation states](assets/navigation-states.svg)
 
-The Suite uses a fixed 192 px labelled rail with no expand/collapse control. Individual product windows use the adaptive states above. The reference SVG is original Brightdesk design artwork, not a screenshot from a running desktop build.
+The Brightdesk Suite Home, Apps and Files shell uses its own fixed **76 px** rail, with no product-window expand/collapse control. The Suite rail is not the individual product-window rail. Individual standalone product windows use the adaptive **232 px expanded / 76 px compact** states above. Inside product workspaces, six contextual task-navigation sidebars (To Do, Lists, Forms, Planner, Database and Workspace) use a separate **192 px** desktop column; these are inner workspace panels, not the Suite rail or the outer product-window rail. At narrow desktop widths, those inner workspaces stack their navigation above the content. The reference SVG is original Brightdesk design artwork, not a screenshot from a running desktop build.
 
 ## Product workspace orientation
 
@@ -92,18 +92,6 @@ Publishing is release-gated. Pull requests and ordinary pushes run quality check
 The GitHub package is an additional developer/CI distribution route. Brightdesk desktop products continue to use checked-in local copies of shared CSS and JavaScript so installed products remain offline-capable and do not require a package registry at runtime. This setup does not publish the package or create the Brightdesk 0.1.0 product release.
 
 
-## Placeholder components
+## Product-window content and Help access
 
-- `components/placeholder.js` provides a framework-neutral, accessible placeholder for image, document, spreadsheet, presentation, avatar, video, audio and generic-file previews.
-- `css/placeholder.css` provides compact, regular and large layouts using shared Brightdesk design tokens.
-- The component resolves artwork from local package-relative SVG files. It does not call a remote image service or require network access.
-- `docs/PLACEHOLDER_COMPONENTS.md` documents usage, accessibility and offline packaging.
-- `tests/placeholder.test.mjs` covers supported types, local asset paths, accessible names, decorative behavior, safe text insertion and invalid options.
-- Artwork source paths and Git blob IDs are recorded in `assets/PLACEHOLDER-ASSETS.md`. Brightdesk-Assets remains the canonical source. The eight SVGs are approved for local bundling across Brightdesk Suite and all ten products; the approval and provenance are recorded in its asset manifest and rights register.
-
-Load `css/tokens.css` before `css/placeholder.css`, then import `createPlaceholder` from `@conz20/brightdesk-design-system/placeholder`. Keep the module and `assets/placeholders/` directory together in the packaged application.
-
-
-## Development runtime
-
-The Brightdesk Design System build and quality checks use **Node.js 26.14.0 LTS**, pinned consistently in the manifest, lockfile and GitHub Actions.
+The fixed-height product-window shell gives long work areas their own vertical scroll region (To Do, Lists, Forms, Planner, Database and Workspace). Product-specific tables and boards may keep their own inner horizontal scrollers. In compact navigation, the customer Help destination remains available as an icon-only footer link with its accessible name; other footer details may be hidden.
