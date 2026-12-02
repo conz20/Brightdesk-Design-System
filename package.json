@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Shared visual foundations and framework-neutral UI components for Brightdesk.",
   "engines": {
-    "node": "26.13.1"
+    "node": "26.14.0"
   },
   "exports": {
     "./font-picker": "./components/font-picker.js",
