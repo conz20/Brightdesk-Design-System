@@ -88,11 +88,16 @@ function safeSender(input, index) {
 function safeRecipient(input, label) {
   if (!isRecord(input)) fail(label + ' must be an object.');
   const address = displayText(input.address, label + '.address', 254).trim();
-  if (!address) fail(label + '.address must not be empty.');
-  return {
-    address,
-    ...(input.displayName ? { displayName: displayText(input.displayName, label + '.displayName', 120) } : {})
-  };
+  if (!address || /[\\u0000-\\u001f\\u007f-\\u009f]/.test(address)) {
+    fail(label + '.address must not be empty or contain control characters.');
+  }
+  const displayName = input.displayName
+    ? displayText(input.displayName, label + '.displayName', 120)
+    : '';
+  if (/[\\u0000-\\u001f\\u007f-\\u009f]/.test(displayName)) {
+    fail(label + '.displayName must not contain control characters.');
+  }
+  return { address, ...(displayName ? { displayName } : {}) };
 }
 
 function safeRecipients(input = {}) {
@@ -235,6 +240,8 @@ export function createEmailComposer(options = {}) {
   const manageAccountsButton = createElement(document, 'button', 'bd-email-composer__secondary', 'manage-accounts');
   manageAccountsButton.type = 'button';
   manageAccountsButton.textContent = 'Manage email accounts';
+  manageAccountsButton.disabled = typeof options.onManageAccounts !== 'function';
+  manageAccountsButton.hidden = typeof options.onManageAccounts !== 'function';
   manageAccountsButton.addEventListener('click', () => {
     if (options.onManageAccounts) options.onManageAccounts();
   });
@@ -692,7 +699,7 @@ export function createEmailComposer(options = {}) {
 export function createEmailBatchReview(options = {}) {
   if (!isRecord(options)) fail('options must be an object.');
   const document = requireDocument(options.document);
-  for (const name of ['onConfirm', 'onPause', 'onCancel']) requireCallback(options, name);
+  for (const name of ['onConfirm', 'onPause', 'onResume', 'onCancel']) requireCallback(options, name);
   if (!Array.isArray(options.messages) || options.messages.length === 0 ||
       options.messages.length > 500) {
     fail('messages must contain between 1 and 500 drafts.');
@@ -825,12 +832,15 @@ export function createEmailBatchReview(options = {}) {
   progressStatus.setAttribute('aria-atomic', 'true');
   progressStatus.textContent = 'Not started.';
 
+  let batchState = 'idle';
   const pauseButton = createElement(document, 'button', 'bd-email-batch__secondary', 'pause-batch');
   pauseButton.type = 'button';
   pauseButton.textContent = 'Pause sending';
   pauseButton.disabled = true;
   pauseButton.addEventListener('click', () => {
-    if (options.onPause && !pauseButton.disabled) options.onPause();
+    if (pauseButton.disabled) return;
+    if (batchState === 'paused' && options.onResume) options.onResume();
+    else if (batchState === 'sending' && options.onPause) options.onPause();
   });
   const cancelButton = createElement(document, 'button', 'bd-email-batch__secondary', 'cancel-batch');
   cancelButton.type = 'button';
@@ -847,6 +857,7 @@ export function createEmailBatchReview(options = {}) {
     if (!isRecord(progress)) fail('progress must be an object.');
     const states = ['idle', 'sending', 'paused', 'completed', 'cancelled', 'partial'];
     if (!states.includes(progress.state)) fail('progress state is unsupported.');
+    batchState = progress.state;
     const completed = Number.isSafeInteger(progress.completed)
       ? Math.min(messages.length, Math.max(0, progress.completed))
       : 0;
@@ -867,9 +878,14 @@ export function createEmailBatchReview(options = {}) {
     if (progress.state === 'partial') labels.push('partially completed');
     if (progress.state === 'completed') labels.push('completed');
     progressStatus.textContent = labels.join('; ') + '.';
-    pauseButton.disabled = progress.state !== 'sending';
-    pauseButton.textContent = 'Pause sending';
-    cancelButton.disabled = !['sending', 'paused'].includes(progress.state);
+    pauseButton.textContent = progress.state === 'paused' ? 'Resume sending' : 'Pause sending';
+    pauseButton.disabled = progress.state === 'sending'
+      ? typeof options.onPause !== 'function'
+      : progress.state === 'paused'
+        ? typeof options.onResume !== 'function'
+        : true;
+    cancelButton.disabled = !['sending', 'paused'].includes(progress.state)
+      || typeof options.onCancel !== 'function';
 
     if (Array.isArray(progress.results)) {
       for (const result of progress.results) {
