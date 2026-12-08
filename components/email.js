@@ -122,7 +122,7 @@ function safeAttachment(input, index) {
     fail('attachment fileName must be a file name, not a path.');
   }
   const contentType = displayText(input.contentType, 'attachment contentType', 127);
-  if (contentType && !/^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*\/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*$/.test(contentType)) {
+  if (!contentType || !/^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*\/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*$/.test(contentType)) {
     fail('attachment contentType must be a MIME type.');
   }
   if (!Number.isSafeInteger(input.sizeBytes) || input.sizeBytes < 0) {
@@ -563,7 +563,7 @@ export function createEmailComposer(options = {}) {
   }
 
   function showPreview() {
-    if (!draft.senderId || validation.errors.length > 0 || draft.recipients.to.length === 0) {
+    if (!draft.senderId || validation.errors.length > 0 || draft.to.length === 0) {
       status.textContent = validation.errors.length
         ? 'Correct the validation errors before sending.'
         : 'Choose a connected sender and add at least one To recipient before previewing.';
@@ -722,6 +722,9 @@ export function createEmailBatchReview(options = {}) {
       attachments: safeAttachments(item.attachments || [])
     };
   });
+  if (messages.some(message => message.senderId !== sender.id)) {
+    fail('all messages in a batch must use the selected sender.');
+  }
 
   const root = createElement(document, 'section', 'bd-email-batch');
   const title = createElement(document, 'h2', 'bd-email-batch__title');
