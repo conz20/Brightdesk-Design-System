@@ -391,3 +391,23 @@ test('batch review previews Cc, Bcc and attachment metadata before confirmation'
   assert.match(preview, /report.pdf/);
 });
 
+test('selected local text signature appears in preview and final draft payload', () => {
+  let sent = null;
+  const composer = createEmailComposer({
+    document: createDocument(),
+    senders: [makeSender()],
+    signatures: [{ id: 'sig-work', label: 'Work', text: 'Regards,\\nBrightdesk Writer' }],
+    initialDraft: makeDraft({ signatureId: 'sig-work' }),
+    onSend: (draft, confirmation) => { sent = { draft, confirmation }; }
+  });
+
+  composer.controls.previewButton.click();
+  assert.match(collectText(composer.controls.previewPanel), /Regards,/);
+  assert.match(composer.getDraft().textBody, /Brightdesk Writer/);
+  composer.controls.confirmCheckbox.checked = true;
+  composer.controls.confirmCheckbox.dispatch('change');
+  composer.controls.sendButton.click();
+  assert.ok(sent);
+  assert.match(sent.draft.textBody, /Regards,\\nBrightdesk Writer/);
+  assert.equal('signatureId' in sent.draft, false);
+});
