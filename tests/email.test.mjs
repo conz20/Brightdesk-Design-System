@@ -318,3 +318,73 @@ test('batch review requires a separate confirmation and reports per-message outc
   assert.equal(paused, true);
   assert.equal(cancelled, true);
 });
+
+test('sender display metadata rejects header control characters', () => {
+  assert.throws(() => createEmailComposer({
+    document: createDocument(),
+    senders: [makeSender({ emailAddress: 'writer@gmail.com\\r\\nBcc: attacker@example.com' })]
+  }), /sender email/);
+});
+
+test('unsupported Cc and Bcc recipients remain visible and must be removed before preview', () => {
+  const composer = createEmailComposer({
+    document: createDocument(),
+    senders: [makeSender()],
+    capabilities: { supportsCc: false, supportsBcc: false },
+    initialDraft: makeDraft({
+      cc: [{ address: 'copy@example.com' }],
+      bcc: [{ address: 'blind@example.com' }]
+    }),
+    onSend: () => {}
+  });
+
+  assert.equal(composer.controls.recipientSections.cc.hidden, false);
+  assert.equal(composer.controls.recipientSections.bcc.hidden, false);
+  assert.equal(composer.controls.recipientInputs.cc.disabled, true);
+  assert.equal(composer.controls.recipientInputs.bcc.disabled, true);
+  composer.controls.previewButton.click();
+  assert.match(collectText(composer.controls.status), /does not support/i);
+  assert.equal(composer.controls.previewPanel.hidden, true);
+});
+
+test('batch review rejects Cc or Bcc data that the selected sender cannot send', () => {
+  assert.throws(() => createEmailBatchReview({
+    document: createDocument(),
+    sender: makeSender(),
+    capabilities: { supportsCc: false },
+    messages: [{
+      draftId: 'draft-1',
+      to: [{ address: 'one@example.com' }],
+      cc: [{ address: 'copy@example.com' }],
+      textBody: 'Hello'
+    }],
+    onConfirm: () => {}
+  }), /does not support Cc/);
+});
+
+test('batch review previews Cc, Bcc and attachment metadata before confirmation', () => {
+  const batch = createEmailBatchReview({
+    document: createDocument(),
+    sender: makeSender(),
+    messages: [{
+      draftId: 'draft-1',
+      to: [{ address: 'one@example.com' }],
+      cc: [{ address: 'copy@example.com' }],
+      bcc: [{ address: 'blind@example.com' }],
+      subject: 'A document',
+      textBody: 'Please review.',
+      attachments: [{
+        attachmentId: 'att-1',
+        fileName: 'report.pdf',
+        contentType: 'application/pdf',
+        sizeBytes: 1024
+      }]
+    }],
+    onConfirm: () => {}
+  });
+  const preview = collectText(batch.controls.previewPanel);
+  assert.match(preview, /Cc: copy@example.com/);
+  assert.match(preview, /Bcc: blind@example.com/);
+  assert.match(preview, /report.pdf/);
+});
+
