@@ -93,15 +93,13 @@ function makeSender(overrides = {}) {
 
 function makeDraft(overrides = {}) {
   return {
+    draftId: 'draft-1',
     senderId: 'sender-1',
-    recipients: {
-      to: [{ address: 'reader@example.com', displayName: 'Reader' }],
-      cc: [],
-      bcc: []
-    },
+    to: [{ address: 'reader@example.com', displayName: 'Reader' }],
+    cc: [],
+    bcc: [],
     subject: 'A Brightdesk document',
-    body: 'Please see the document attached.',
-    signatureId: '',
+    textBody: 'Please see the document attached.',
     attachments: [],
     ...overrides
   };
@@ -144,12 +142,12 @@ test('recipient entry adds chips, keeps groups separate and warns about duplicat
 
   composer.controls.recipientInputs.cc.value = 'copy@example.com';
   composer.controls.recipientAddButtons.cc.click();
-  assert.equal(composer.getDraft().recipients.cc.length, 1);
-  assert.equal(composer.getDraft().recipients.cc[0].address, 'copy@example.com');
+  assert.equal(composer.getDraft().cc.length, 1);
+  assert.equal(composer.getDraft().cc[0].address, 'copy@example.com');
 
   composer.controls.recipientInputs.bcc.value = 'reader@example.com';
   composer.controls.recipientAddButtons.bcc.click();
-  assert.equal(composer.getDraft().recipients.bcc.length, 1);
+  assert.equal(composer.getDraft().bcc.length, 1);
   assert.match(collectText(composer.controls.status), /duplicate/i);
   assert.equal(changes.length >= 2, true);
 });
@@ -167,7 +165,7 @@ test('recipient chips can be removed with an accessible action', () => {
   assert.ok(remove);
   assert.match(remove.getAttribute('aria-label'), /second@example.com/i);
   remove.click();
-  assert.equal(composer.getDraft().recipients.to.length, 1);
+  assert.equal(composer.getDraft().to.length, 1);
 });
 
 test('Email composer keeps preview data as text and requires separate confirmation before send', () => {
@@ -176,14 +174,14 @@ test('Email composer keeps preview data as text and requires separate confirmati
   const composer = createEmailComposer({
     document: createDocument(),
     senders: [makeSender()],
-    initialDraft: makeDraft({ body: '<script>do not execute</script>' }),
+    initialDraft: makeDraft({ textBody: '<script>do not execute</script>' }),
     onPreview: draft => { previewed = draft; },
     onSend: (draft, confirmation) => { sent = { draft, confirmation }; }
   });
 
   composer.controls.previewButton.click();
   assert.equal(composer.controls.previewPanel.hidden, false);
-  assert.equal(previewed.body, '<script>do not execute</script>');
+  assert.equal(previewed.textBody, '<script>do not execute</script>');
   assert.match(collectText(composer.controls.previewPanel), /<script>do not execute<\/script>/);
   assert.equal(composer.controls.sendButton.disabled, true);
 
@@ -285,8 +283,8 @@ test('batch review requires a separate confirmation and reports per-message outc
   let paused = false;
   let cancelled = false;
   const messages = [
-    { draftId: 'draft-1', to: [{ address: 'one@example.com' }], subject: 'First', body: 'Hello' },
-    { draftId: 'draft-2', to: [{ address: 'two@example.com' }], subject: 'Second', body: 'Hello' }
+    { draftId: 'draft-1', to: [{ address: 'one@example.com' }], subject: 'First', textBody: 'Hello' },
+    { draftId: 'draft-2', to: [{ address: 'two@example.com' }], subject: 'Second', textBody: 'Hello' }
   ];
   const batch = createEmailBatchReview({
     document: createDocument(),
