@@ -241,14 +241,15 @@ test('attachments are display-only metadata and can be removed by the host callb
   assert.equal(removed, 'att-1');
 });
 
-test('no-account fallback explains attachment and batch limitations', () => {
+test('no-account fallback previews the message and requires explicit confirmation before opening the mail app', async () => {
   let managed = false;
-  let opened = false;
+  let openedDraft = null;
   const composer = createEmailComposer({
     document: createDocument(),
     senders: [],
+    initialDraft: makeDraft({ senderId: '', body: 'Write this in your email.' }),
     onManageAccounts: () => { managed = true; },
-    onOpenMailApp: draft => { opened = Boolean(draft); }
+    onOpenMailApp: async draft => { openedDraft = draft; return { ok: true }; }
   });
 
   assert.equal(composer.controls.senderSelect.disabled, true);
@@ -256,8 +257,21 @@ test('no-account fallback explains attachment and batch limitations', () => {
   assert.match(collectText(composer.element), /mail merge is not available/i);
   composer.controls.manageAccountsButton.click();
   composer.controls.defaultMailButton.click();
+
   assert.equal(managed, true);
-  assert.equal(opened, true);
+  assert.equal(composer.controls.previewPanel.hidden, false);
+  assert.equal(composer.controls.sendButton.textContent, 'Open default mail app');
+  assert.equal(composer.controls.sendButton.disabled, true);
+  assert.equal(openedDraft, null);
+
+  composer.controls.confirmCheckbox.checked = true;
+  composer.controls.confirmCheckbox.dispatch('change');
+  assert.equal(composer.controls.sendButton.disabled, false);
+  composer.controls.sendButton.click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(openedDraft);
+  assert.equal(openedDraft.textBody, 'Write this in your email.');
+  assert.match(collectText(composer.controls.status), /draft opened/i);
 });
 
 test('validation errors and provider outcomes are announced without overstating delivery', () => {
@@ -431,6 +445,9 @@ test('default mail-app fallback reports a host rejection instead of claiming it 
   });
 
   composer.controls.defaultMailButton.click();
+  composer.controls.confirmCheckbox.checked = true;
+  composer.controls.confirmCheckbox.dispatch('change');
+  composer.controls.sendButton.click();
   await new Promise(resolve => setImmediate(resolve));
   assert.match(collectText(composer.controls.status), /default mail app could not be opened/i);
 });
@@ -452,6 +469,9 @@ test('default mail-app fallback tells the user to add attachments manually after
   });
 
   composer.controls.defaultMailButton.click();
+  composer.controls.confirmCheckbox.checked = true;
+  composer.controls.confirmCheckbox.dispatch('change');
+  composer.controls.sendButton.click();
   await new Promise(resolve => setImmediate(resolve));
   assert.match(collectText(composer.controls.status), /add.*attachments manually/i);
 });
@@ -464,6 +484,9 @@ test('default mail-app fallback reports rejected promises without an unhandled e
   });
 
   composer.controls.defaultMailButton.click();
+  composer.controls.confirmCheckbox.checked = true;
+  composer.controls.confirmCheckbox.dispatch('change');
+  composer.controls.sendButton.click();
   await new Promise(resolve => setImmediate(resolve));
   assert.match(collectText(composer.controls.status), /could not open your default mail app/i);
 });
