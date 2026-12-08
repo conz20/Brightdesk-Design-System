@@ -377,7 +377,9 @@ export function createEmailComposer(options = {}) {
     list.setAttribute('aria-label', recipientGroupLabel(group) + ' recipients');
     const supported = recipientSupported[group];
     const notice = createElement(document, 'p', 'bd-email-composer__notice', 'recipient-capability-' + group);
-    notice.textContent = 'The connected sender does not support ' + recipientGroupLabel(group) + '. Remove these recipients before continuing.';
+    notice.textContent = group === 'to'
+      ? ''
+      : 'The connected sender does not support ' + recipientGroupLabel(group) + '. Remove these recipients before continuing.';
     notice.hidden = supported || draft[group].length === 0;
     input.disabled = !supported;
     addButton.disabled = !supported;
