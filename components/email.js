@@ -565,7 +565,7 @@ export function createEmailComposer(options = {}) {
       detail.textContent = valueText;
       previewDetails.append(term, detail);
     }
-    previewBody.textContent = draft.textBody;
+    previewBody.textContent = composedTextBody();
     previewAttachments.replaceChildren();
     for (const attachment of attachments) {
       const item = createElement(document, 'li');
@@ -620,6 +620,14 @@ export function createEmailComposer(options = {}) {
     sendButton.disabled = true;
   });
 
+  function composedTextBody() {
+    const signature = signatures.find(item => item.id === draft.signatureId)?.text || '';
+    if (!signature || draft.textBody.endsWith(signature)) return draft.textBody;
+    return draft.textBody
+      ? draft.textBody + '\n\n' + signature
+      : signature;
+  }
+
   function markEdited() {
     previewed = false;
     confirmed = false;
@@ -630,6 +638,7 @@ export function createEmailComposer(options = {}) {
   }
 
   function getDraft() {
+    const hasTextSignature = Boolean(signatures.find(item => item.id === draft.signatureId)?.text);
     return {
       draftId: draft.draftId,
       senderId: draft.senderId,
@@ -637,8 +646,8 @@ export function createEmailComposer(options = {}) {
       cc: draft.cc.map(item => ({ ...item })),
       bcc: draft.bcc.map(item => ({ ...item })),
       subject: draft.subject,
-      textBody: draft.textBody,
-      ...(draft.htmlBody ? { htmlBody: draft.htmlBody } : {}),
+      textBody: composedTextBody(),
+      ...(!hasTextSignature && draft.htmlBody ? { htmlBody: draft.htmlBody } : {}),
       attachments: safeAttachments(attachments)
     };
   }
