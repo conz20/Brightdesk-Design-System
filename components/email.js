@@ -209,7 +209,8 @@ export function createEmailComposer(options = {}) {
   let validation = { errors: [], warnings: [] };
   let previewed = false;
   let confirmed = false;
-  let attachments = draft.attachments.slice();
+  let attachments = safeAttachments(options.attachments === undefined ? draft.attachments : options.attachments);
+  draft.attachments = attachments.slice();
 
   const capabilities = isRecord(options.capabilities) ? options.capabilities : {};
   const supportsCc = capabilities.supportsCc !== false;
@@ -745,12 +746,17 @@ export function createEmailBatchReview(options = {}) {
     const item = createElement(document, 'li', 'bd-email-batch__message');
     const subject = createElement(document, 'strong');
     subject.textContent = message.subject || '(No subject)';
-    const to = createElement(document, 'span');
-    to.textContent = message.to.map(recipient => recipient.address).join(', ') || 'No recipient';
+    const recipients = createElement(document, 'span');
+    const recipientGroups = [
+      message.to.length ? 'To: ' + message.to.map(recipient => recipient.address).join(', ') : '',
+      message.cc.length ? 'Cc: ' + message.cc.map(recipient => recipient.address).join(', ') : '',
+      message.bcc.length ? 'Bcc: ' + message.bcc.map(recipient => recipient.address).join(', ') : ''
+    ].filter(Boolean);
+    recipients.textContent = recipientGroups.join(' · ') || 'No recipient';
     const state = createElement(document, 'span', 'bd-email-batch__message-status');
     state.textContent = 'Pending';
     state.dataset.messageStatus = message.draftId;
-    item.append(subject, to, state);
+    item.append(subject, recipients, state);
     messageList.append(item);
     resultNodes.set(message.draftId, state);
   }
@@ -763,6 +769,9 @@ export function createEmailBatchReview(options = {}) {
   const previewBody = createElement(document, 'pre');
   const previewSubject = createElement(document, 'p');
   const previewRecipient = createElement(document, 'p');
+  const previewCc = createElement(document, 'p');
+  const previewBcc = createElement(document, 'p');
+  const previewAttachments = createElement(document, 'ul', 'bd-email-batch__preview-attachments');
   const previousButton = createElement(document, 'button', 'bd-email-batch__secondary', 'previous-message');
   previousButton.type = 'button';
   previousButton.textContent = 'Previous';
@@ -774,8 +783,16 @@ export function createEmailBatchReview(options = {}) {
   function renderMessagePreview() {
     const message = messages[currentIndex];
     previewSubject.textContent = message.subject || '(No subject)';
-    previewRecipient.textContent = 'To: ' + message.to.map(recipient => recipient.address).join(', ');
+    previewRecipient.textContent = 'To: ' + (message.to.map(recipient => recipient.address).join(', ') || 'None');
+    previewCc.textContent = message.cc.length ? 'Cc: ' + message.cc.map(recipient => recipient.address).join(', ') : 'Cc: None';
+    previewBcc.textContent = message.bcc.length ? 'Bcc: ' + message.bcc.map(recipient => recipient.address).join(', ') : 'Bcc: None';
     previewBody.textContent = message.textBody;
+    previewAttachments.replaceChildren();
+    for (const attachment of message.attachments) {
+      const item = createElement(document, 'li');
+      item.textContent = attachment.fileName + ' · ' + formatSize(attachment.sizeBytes);
+      previewAttachments.append(item);
+    }
     previousButton.disabled = currentIndex === 0;
     nextButton.disabled = currentIndex >= messages.length - 1;
   }
@@ -787,7 +804,7 @@ export function createEmailBatchReview(options = {}) {
     currentIndex = Math.min(messages.length - 1, currentIndex + 1);
     renderMessagePreview();
   });
-  previewPanel.append(previewTitle, previewSubject, previewRecipient, previewBody, previousButton, nextButton);
+  previewPanel.append(previewTitle, previewSubject, previewRecipient, previewCc, previewBcc, previewBody, previewAttachments, previousButton, nextButton);
   renderMessagePreview();
 
   const confirmationLabel = createElement(document, 'label', 'bd-email-batch__confirm-label');
