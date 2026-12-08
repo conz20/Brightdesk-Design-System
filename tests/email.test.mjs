@@ -254,7 +254,7 @@ test('no-account fallback previews the message and requires explicit confirmatio
 
   assert.equal(composer.controls.senderSelect.disabled, true);
   assert.match(collectText(composer.element), /attachments may need to be added manually/i);
-  assert.match(collectText(composer.element), /default mail app.*draft/i);
+  assert.match(collectText(composer.element), /draft.*default mail app/i);
   assert.match(collectText(composer.element), /mail merge is not available/i);
   composer.controls.manageAccountsButton.click();
   composer.controls.defaultMailButton.click();
