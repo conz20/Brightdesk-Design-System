@@ -60,7 +60,7 @@ Draft data uses the same provider-neutral shape as Common-Libs:
 
 The final Send button is unavailable until the message is previewed and the user checks the separate confirmation control. The callback receives a confirmation object with `confirmed`, `draftId`, `senderId`, `recipientCount` and `attachmentCount`. The trusted host must bind that callback to the actual user interaction and revalidate the exact draft using Common-Libs. A renderer boolean alone is not a security boundary.
 
-The selected signature is returned separately through `getSignatureId()`; the trusted product adapter resolves it from local signature content and must include the resulting text/HTML in the final preview and validated draft before enabling Send.
+The selected signature ID remains available through `getSignatureId()` for local account/preferences handling. When a selected signature supplies plain text, the component appends it to the text body before preview and includes that exact text in `getDraft()`/`onSend`; the signature ID itself is not sent as an unknown contract field. To avoid a mismatch between preview and delivery, a text signature suppresses the draft's HTML body so the trusted host sends the previewed plain-text version. A product may later add a provider-neutral HTML signature renderer, but it must preview the exact sanitised HTML and text fallback before Send.
 
 ### Rich text
 
