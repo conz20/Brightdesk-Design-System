@@ -161,7 +161,8 @@ test('recipient chips can be removed with an accessible action', () => {
 
   composer.controls.recipientInputs.to.value = 'second@example.com';
   composer.controls.recipientAddButtons.to.click();
-  const remove = findControl(composer.controls.recipientLists.to, 'remove-recipient');
+  const secondRecipient = composer.controls.recipientLists.to.children[1];
+  const remove = findControl(secondRecipient, 'remove-recipient');
   assert.ok(remove);
   assert.match(remove.getAttribute('aria-label'), /second@example.com/i);
   remove.click();
@@ -324,7 +325,7 @@ test('batch review requires a separate confirmation and reports per-message outc
 test('sender display metadata rejects header control characters', () => {
   assert.throws(() => createEmailComposer({
     document: createDocument(),
-    senders: [makeSender({ emailAddress: 'writer@gmail.com\\r\\nBcc: attacker@example.com' })]
+    senders: [makeSender({ emailAddress: 'writer@gmail.com\r\nBcc: attacker@example.com' })]
   }), /sender email/);
 });
 
