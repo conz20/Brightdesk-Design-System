@@ -247,7 +247,7 @@ test('no-account fallback previews the message and requires explicit confirmatio
   const composer = createEmailComposer({
     document: createDocument(),
     senders: [],
-    initialDraft: makeDraft({ senderId: '', body: 'Write this in your email.' }),
+    initialDraft: makeDraft({ senderId: '', textBody: 'Write this in your email.' }),
     onManageAccounts: () => { managed = true; },
     onOpenMailApp: async draft => { openedDraft = draft; return { ok: true }; }
   });
@@ -438,6 +438,7 @@ test('default mail-app fallback reports a host rejection instead of claiming it 
   const composer = createEmailComposer({
     document: createDocument(),
     senders: [],
+    initialDraft: makeDraft({ senderId: '' }),
     onOpenMailApp: async () => ({
       ok: false,
       message: 'The default mail app could not be opened.'
@@ -456,6 +457,7 @@ test('default mail-app fallback tells the user to add attachments manually after
   const composer = createEmailComposer({
     document: createDocument(),
     senders: [],
+    initialDraft: makeDraft({ senderId: '' }),
     attachments: [{
       attachmentId: 'att-1',
       fileName: 'report.docx',
@@ -480,6 +482,7 @@ test('default mail-app fallback reports rejected promises without an unhandled e
   const composer = createEmailComposer({
     document: createDocument(),
     senders: [],
+    initialDraft: makeDraft({ senderId: '' }),
     onOpenMailApp: () => Promise.reject(new Error('No mail handler'))
   });
 
