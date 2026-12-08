@@ -419,3 +419,51 @@ test('selected local text signature appears in preview and final draft payload',
   );
   assert.equal('signatureId' in sent.draft, false);
 });
+
+test('default mail-app fallback reports a host rejection instead of claiming it opened', async () => {
+  const composer = createEmailComposer({
+    document: createDocument(),
+    senders: [],
+    onOpenMailApp: async () => ({
+      ok: false,
+      message: 'The default mail app could not be opened.'
+    })
+  });
+
+  composer.controls.defaultMailButton.click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(collectText(composer.controls.status), /could not be opened/i);
+});
+
+test('default mail-app fallback tells the user to add attachments manually after a successful handoff', async () => {
+  const composer = createEmailComposer({
+    document: createDocument(),
+    senders: [],
+    attachments: [{
+      attachmentId: 'att-1',
+      fileName: 'report.docx',
+      contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      sizeBytes: 2048
+    }],
+    onOpenMailApp: async () => ({
+      ok: true,
+      attachmentsRequireManualAdd: true
+    })
+  });
+
+  composer.controls.defaultMailButton.click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(collectText(composer.controls.status), /add.*attachments manually/i);
+});
+
+test('default mail-app fallback reports rejected promises without an unhandled error', async () => {
+  const composer = createEmailComposer({
+    document: createDocument(),
+    senders: [],
+    onOpenMailApp: () => Promise.reject(new Error('No mail handler'))
+  });
+
+  composer.controls.defaultMailButton.click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(collectText(composer.controls.status), /could not be opened/i);
+});
