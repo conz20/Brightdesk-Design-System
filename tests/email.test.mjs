@@ -192,7 +192,9 @@ test('Email composer keeps preview data as text and requires separate confirmati
 
   assert.ok(sent);
   assert.equal(sent.confirmation.confirmed, true);
+  assert.equal(sent.confirmation.draftId, 'draft-1');
   assert.equal(sent.confirmation.senderId, 'sender-1');
+  assert.equal(sent.confirmation.recipientCount, 1);
 });
 
 test('formatting controls are available only when the product supplies a formatting adapter', () => {
