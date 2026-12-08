@@ -2,7 +2,7 @@ const RECIPIENT_GROUPS = Object.freeze(['to', 'cc', 'bcc']);
 const DELIVERY_STATUS_TEXT = Object.freeze({
   accepted: 'Provider accepted the submission; inbox delivery is not confirmed.',
   rejected: 'The provider rejected the message.',
-  unknown: 'The submission result could not be confirmed. Do not resend automatically.',
+  unknown: 'We could not confirm the submission result. Do not resend automatically.',
   cancelled: 'The message was cancelled before submission.',
   partial: 'The batch was only partly completed.',
   submitted: 'The provider submission is in progress.'
@@ -186,7 +186,7 @@ function formatSize(sizeBytes) {
 }
 
 function recipientGroupLabel(group) {
-  return group.toUpperCase();
+  return ({ to: 'To', cc: 'Cc', bcc: 'Bcc' })[group] || group;
 }
 
 /**
@@ -255,7 +255,7 @@ export function createEmailComposer(options = {}) {
   noAccountNotice.hidden = senders.length > 0;
 
   const defaultMailNotice = createElement(document, 'p', 'bd-email-composer__notice');
-  defaultMailNotice.textContent = 'Your mail app may ask you to add attachments manually. Bulk mail merge is not available through this fallback.';
+  defaultMailNotice.textContent = 'Attachments may need to be added manually in your mail app. Mail merge is not available through this fallback.';
   defaultMailNotice.hidden = senders.length > 0 || typeof options.onOpenMailApp !== 'function';
 
   const defaultMailButton = createElement(document, 'button', 'bd-email-composer__secondary', 'open-default-mail');
