@@ -88,13 +88,13 @@ function safeSender(input, index) {
 function safeRecipient(input, label) {
   if (!isRecord(input)) fail(label + ' must be an object.');
   const address = displayText(input.address, label + '.address', 254).trim();
-  if (!address || /[\\u0000-\\u001f\\u007f-\\u009f]/.test(address)) {
+  if (!address || /[\u0000-\u001f\u007f-\u009f]/.test(address)) {
     fail(label + '.address must not be empty or contain control characters.');
   }
   const displayName = input.displayName
     ? displayText(input.displayName, label + '.displayName', 120)
     : '';
-  if (/[\\u0000-\\u001f\\u007f-\\u009f]/.test(displayName)) {
+  if (/[\u0000-\u001f\u007f-\u009f]/.test(displayName)) {
     fail(label + '.displayName must not contain control characters.');
   }
   return { address, ...(displayName ? { displayName } : {}) };
