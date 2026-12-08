@@ -121,4 +121,4 @@ The first shared Email composer and batch-review presentation components are dev
 
 See `docs/EMAIL_COMPONENTS.md` for the API, integration example, security boundary and acceptance requirements, and `tests/email.test.mjs` for component behavior coverage.
 
-This work is a draft source implementation only. It does not prove a live provider connection or actual email delivery. GitHub exact-head verification, real Electron visual review, keyboard/screen-reader acceptance and packaged Windows/macOS/Linux consumer integration are still required.
+This work remains a draft source implementation only. Its exact head `6d7636b9905dcaaf9a4096239879039d6cb074d2` passed GitHub-hosted verification on Node.js 26.14.0: 49 tests passed, 0 failed, 0 skipped. That does not prove a live provider connection or actual email delivery. Real Electron visual review, keyboard/screen-reader acceptance and packaged Windows/macOS/Linux consumer integration are still required.
