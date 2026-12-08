@@ -432,7 +432,7 @@ test('default mail-app fallback reports a host rejection instead of claiming it 
 
   composer.controls.defaultMailButton.click();
   await new Promise(resolve => setImmediate(resolve));
-  assert.match(collectText(composer.controls.status), /could not open your default mail app/i);
+  assert.match(collectText(composer.controls.status), /default mail app could not be opened/i);
 });
 
 test('default mail-app fallback tells the user to add attachments manually after a successful handoff', async () => {
@@ -465,5 +465,5 @@ test('default mail-app fallback reports rejected promises without an unhandled e
 
   composer.controls.defaultMailButton.click();
   await new Promise(resolve => setImmediate(resolve));
-  assert.match(collectText(composer.controls.status), /could not be opened/i);
+  assert.match(collectText(composer.controls.status), /could not open your default mail app/i);
 });
