@@ -263,9 +263,23 @@ export function createEmailComposer(options = {}) {
   defaultMailButton.textContent = 'Open my default mail app';
   defaultMailButton.hidden = senders.length > 0 || typeof options.onOpenMailApp !== 'function';
   defaultMailButton.addEventListener('click', () => {
-    if (options.onOpenMailApp) {
-      options.onOpenMailApp(getDraft());
-      status.textContent = 'Opening the default mail app. Check that app to finish and send your message.';
+    if (!options.onOpenMailApp) return;
+    status.textContent = 'Opening your default mail app…';
+    try {
+      Promise.resolve(options.onOpenMailApp(getDraft())).then(result => {
+        if (result?.ok === false) {
+          status.textContent = displayText(result.message, 'mail app status', 500)
+            || 'Could not open your default mail app. Check that an email application is installed and configured.';
+        } else if (result?.attachmentsRequireManualAdd === true) {
+          status.textContent = 'Your default mail app opened. Add the selected document attachments manually before sending.';
+        } else {
+          status.textContent = 'Your email draft opened in the default mail app. Review it there and send when ready.';
+        }
+      }).catch(() => {
+        status.textContent = 'Could not open your default mail app. Check that an email application is installed and configured.';
+      });
+    } catch {
+      status.textContent = 'Could not open your default mail app. Check that an email application is installed and configured.';
     }
   });
 
