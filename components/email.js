@@ -71,7 +71,9 @@ function safeSender(input, index) {
   if (!isRecord(input)) fail('senders[' + index + '] must be an object.');
   const id = displayId(input.id, 'senders[' + index + '].id');
   const emailAddress = displayText(input.emailAddress, 'sender email', 254).trim();
-  if (!emailAddress) fail('sender email must not be empty.');
+  if (!emailAddress || /[\u0000-\u001f\u007f-\u009f]/.test(emailAddress)) fail('sender email must not be empty or contain control characters.');
+  const displayName = displayText(input.displayName, 'sender displayName', 120);
+  if (/[\u0000-\u001f\u007f-\u009f]/.test(displayName)) fail('sender displayName must not contain control characters.');
   const connectionState = input.connectionState === undefined ? 'connected' : input.connectionState;
   if (!['connected', 'disconnected', 'needs-reconnect'].includes(connectionState)) {
     fail('sender connectionState is invalid.');
@@ -79,7 +81,7 @@ function safeSender(input, index) {
   return {
     id,
     emailAddress,
-    displayName: displayText(input.displayName, 'sender displayName', 120),
+    displayName,
     providerId: displayText(input.providerId, 'sender providerId', 64),
     connectionState
   };
@@ -305,6 +307,8 @@ export function createEmailComposer(options = {}) {
   const recipientAddButtons = {};
   const recipientLists = {};
   const recipientSections = {};
+  const recipientNotices = {};
+  const recipientSupported = { to: true, cc: supportsCc, bcc: supportsBcc };
 
   function renderRecipientList(group) {
     const list = recipientLists[group];
@@ -327,6 +331,9 @@ export function createEmailComposer(options = {}) {
       item.append(address, remove);
       list.append(item);
     });
+    const unsupported = !recipientSupported[group];
+    recipientSections[group].hidden = unsupported && draft[group].length === 0;
+    recipientNotices[group].hidden = !unsupported || draft[group].length === 0;
   }
 
   function addRecipient(group) {
@@ -370,15 +377,19 @@ export function createEmailComposer(options = {}) {
     const list = createElement(document, 'ul', 'bd-email-composer__recipient-list', 'recipient-list-' + group);
     list.setAttribute('role', 'list');
     list.setAttribute('aria-label', recipientGroupLabel(group) + ' recipients');
-    section.append(label, input, addButton, list);
+    const supported = recipientSupported[group];
+    const notice = createElement(document, 'p', 'bd-email-composer__notice', 'recipient-capability-' + group);
+    notice.textContent = 'The connected sender does not support ' + recipientGroupLabel(group) + '. Remove these recipients before continuing.';
+    notice.hidden = supported || draft[group].length === 0;
+    input.disabled = !supported;
+    addButton.disabled = !supported;
+    section.append(label, input, addButton, list, notice);
     recipientFields.append(section);
     recipientInputs[group] = input;
     recipientAddButtons[group] = addButton;
     recipientLists[group] = list;
     recipientSections[group] = section;
-    if ((group === 'cc' && !supportsCc) || (group === 'bcc' && !supportsBcc)) {
-      section.hidden = true;
-    }
+    recipientNotices[group] = notice;
     renderRecipientList(group);
   }
 
@@ -564,6 +575,10 @@ export function createEmailComposer(options = {}) {
   }
 
   function showPreview() {
+    if ((!supportsCc && draft.cc.length > 0) || (!supportsBcc && draft.bcc.length > 0)) {
+      status.textContent = 'The connected sender does not support Cc or Bcc entries still in this message. Remove the unsupported recipients before previewing.';
+      return;
+    }
     if (!draft.senderId || validation.errors.length > 0 || draft.to.length === 0) {
       status.textContent = validation.errors.length
         ? 'Correct the validation errors before sending.'
@@ -671,7 +686,7 @@ export function createEmailComposer(options = {}) {
     element: root,
     controls: {
       senderSelect, manageAccountsButton, defaultMailButton, recipientInputs,
-      recipientAddButtons, recipientLists, subjectInput, bodyInput,
+      recipientAddButtons, recipientLists, recipientSections, recipientNotices, subjectInput, bodyInput,
       formatToolbar, formatButtons, signatureSelect, selectAttachmentsButton,
       attachmentList, previewButton, previewPanel, confirmCheckbox, sendButton,
       validation: validationPanel, status
@@ -708,6 +723,7 @@ export function createEmailBatchReview(options = {}) {
   if (!isRecord(options.sender)) fail('sender display metadata is required.');
 
   const sender = safeSender(options.sender, 0);
+  const capabilities = isRecord(options.capabilities) ? options.capabilities : {};
   const messages = options.messages.map((item, index) => {
     if (!isRecord(item)) fail('messages[' + index + '] must be an object.');
     const groups = safeRecipients({ to: item.to || [], cc: item.cc || [], bcc: item.bcc || [] });
@@ -725,6 +741,12 @@ export function createEmailBatchReview(options = {}) {
   });
   if (messages.some(message => message.senderId !== sender.id)) {
     fail('all messages in a batch must use the selected sender.');
+  }
+  if (capabilities.supportsCc === false && messages.some(message => message.cc.length > 0)) {
+    fail('the selected sender does not support Cc.');
+  }
+  if (capabilities.supportsBcc === false && messages.some(message => message.bcc.length > 0)) {
+    fail('the selected sender does not support Bcc.');
   }
 
   const root = createElement(document, 'section', 'bd-email-batch');
