@@ -632,32 +632,33 @@ test('requests a Brightdesk font package and refreshes the picker after local in
   assert.equal(picker.getValue().faceName, 'Orbit Sans Variable');
 });
 
-test('a font already installed locally remains ready even when its catalogue record says download required', () => {
+test('a locally installed synthetic test family takes precedence over its catalogue-only record', () => {
   const result = normalizeFontFamilies({
     source: 'combined',
     families: [
       {
-        familyName: 'Aptos',
+        familyName: 'Brightdesk Test Sans',
         availability: 'download-required',
-        packageId: 'microsoft:aptos',
+        packageId: 'test:brightdesk-test-sans',
         version: '1.0.0',
         faces: [
-          { faceName: 'Aptos', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] },
-          { faceName: 'Aptos Bold', style: 'normal', weight: 700, italic: false, oblique: false, axes: [] }
+          { faceName: 'Brightdesk Test Sans', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] },
+          { faceName: 'Brightdesk Test Sans Bold', style: 'normal', weight: 700, italic: false, oblique: false, axes: [] }
         ]
       },
       {
-        familyName: 'Aptos',
+        familyName: 'Brightdesk Test Sans',
         availability: 'ready',
-        faces: [{ faceName: 'Aptos', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+        faces: [{ faceName: 'Brightdesk Test Sans', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
       }
     ]
   });
 
   assert.equal(result.length, 1);
+  assert.equal(result[0].familyName, 'Brightdesk Test Sans');
   assert.equal(result[0].availability, undefined);
   assert.equal(result[0].packageId, undefined);
-  assert.deepEqual(result[0].faces.map(face => face.faceName), ['Aptos']);
+  assert.deepEqual(result[0].faces.map(face => face.faceName), ['Brightdesk Test Sans']);
 });
 
 test('rejects catalogue-only fonts that lack a safe Brightdesk package identity', () => {
