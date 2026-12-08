@@ -147,12 +147,18 @@ function safeSignatures(items = []) {
 
 function safeDraft(input = {}) {
   if (!isRecord(input)) fail('initialDraft must be an object.');
-  const body = displayText(input.body, 'message body', 500_000);
+  const recipientInput = input.recipients || { to: input.to, cc: input.cc, bcc: input.bcc };
+  const recipients = safeRecipients(recipientInput);
+  const textBody = input.textBody === undefined ? input.body : input.textBody;
   return {
+    draftId: input.draftId === undefined ? 'email-draft-' + nextComponentId++ : displayId(input.draftId, 'draftId'),
     senderId: input.senderId === undefined ? '' : displayText(input.senderId, 'senderId', 128),
-    recipients: safeRecipients(input.recipients || {}),
+    to: recipients.to,
+    cc: recipients.cc,
+    bcc: recipients.bcc,
     subject: displayText(input.subject, 'subject', 255),
-    body,
+    textBody: displayText(textBody, 'message body', 500_000),
+    ...(input.htmlBody !== undefined ? { htmlBody: displayText(input.htmlBody, 'HTML body', 1_000_000) } : {}),
     signatureId: input.signatureId === undefined ? '' : displayText(input.signatureId, 'signatureId', 128),
     attachments: safeAttachments(input.attachments || [])
   };
@@ -295,7 +301,7 @@ export function createEmailComposer(options = {}) {
   function renderRecipientList(group) {
     const list = recipientLists[group];
     list.replaceChildren();
-    draft.recipients[group].forEach((recipient, index) => {
+    draft[group].forEach((recipient, index) => {
       const item = createElement(document, 'li', 'bd-email-composer__recipient-chip');
       const address = createElement(document, 'span');
       address.textContent = recipient.displayName
@@ -306,7 +312,7 @@ export function createEmailComposer(options = {}) {
       remove.textContent = 'Remove';
       remove.setAttribute('aria-label', 'Remove ' + recipient.address + ' from ' + recipientGroupLabel(group));
       remove.addEventListener('click', () => {
-        draft.recipients[group].splice(index, 1);
+        draft[group].splice(index, 1);
         markEdited();
         renderRecipientList(group);
       });
@@ -328,8 +334,8 @@ export function createEmailComposer(options = {}) {
       input.focus();
       return;
     }
-    const duplicate = recipientSummary(draft.recipients).some(value => value.toLowerCase() === address.toLowerCase());
-    draft.recipients[group].push({ address });
+    const duplicate = recipientSummary(draft).some(value => value.toLowerCase() === address.toLowerCase());
+    draft[group].push({ address });
     input.value = '';
     markEdited();
     renderRecipientList(group);
@@ -380,10 +386,10 @@ export function createEmailComposer(options = {}) {
 
   const bodyInput = createElement(document, 'textarea', 'bd-email-composer__body', 'message-body');
   bodyInput.rows = 8;
-  bodyInput.value = draft.body;
+  bodyInput.value = draft.textBody;
   const bodyField = setLabel(document, 'Message body', bodyInput, 'bd-email-composer__field');
   bodyInput.addEventListener('input', () => {
-    draft.body = bodyInput.value;
+    draft.textBody = bodyInput.value; draft.htmlBody = '';
     markEdited();
   });
 
@@ -527,9 +533,9 @@ export function createEmailComposer(options = {}) {
     const sender = senders.find(item => item.id === draft.senderId);
     const values = [
       ['From', sender ? sender.emailAddress : 'No connected sender'],
-      ['To', draft.recipients.to.map(item => item.address).join(', ') || 'None'],
-      ['Cc', draft.recipients.cc.map(item => item.address).join(', ') || 'None'],
-      ['Bcc', draft.recipients.bcc.map(item => item.address).join(', ') || 'None'],
+      ['To', draft.to.map(item => item.address).join(', ') || 'None'],
+      ['Cc', draft.cc.map(item => item.address).join(', ') || 'None'],
+      ['Bcc', draft.bcc.map(item => item.address).join(', ') || 'None'],
       ['Subject', draft.subject || '(No subject)'],
       ['Signature', signatures.find(item => item.id === draft.signatureId)?.label || 'None']
     ];
@@ -540,7 +546,7 @@ export function createEmailComposer(options = {}) {
       detail.textContent = valueText;
       previewDetails.append(term, detail);
     }
-    previewBody.textContent = draft.body;
+    previewBody.textContent = draft.textBody;
     previewAttachments.replaceChildren();
     for (const attachment of attachments) {
       const item = createElement(document, 'li');
@@ -577,8 +583,9 @@ export function createEmailComposer(options = {}) {
     const current = getDraft();
     const confirmation = {
       confirmed: true,
+      draftId: current.draftId,
       senderId: current.senderId,
-      recipientCount: recipientSummary(current.recipients).length,
+      recipientCount: current.to.length + current.cc.length + current.bcc.length,
       attachmentCount: current.attachments.length
     };
     options.onSend(current, confirmation);
@@ -601,11 +608,14 @@ export function createEmailComposer(options = {}) {
 
   function getDraft() {
     return {
+      draftId: draft.draftId,
       senderId: draft.senderId,
-      recipients: safeRecipients(draft.recipients),
+      to: draft.to.map(item => ({ ...item })),
+      cc: draft.cc.map(item => ({ ...item })),
+      bcc: draft.bcc.map(item => ({ ...item })),
       subject: draft.subject,
-      body: draft.body,
-      signatureId: draft.signatureId,
+      textBody: draft.textBody,
+      ...(draft.htmlBody ? { htmlBody: draft.htmlBody } : {}),
       attachments: safeAttachments(attachments)
     };
   }
@@ -659,6 +669,14 @@ export function createEmailComposer(options = {}) {
       validation: validationPanel, status
     },
     getDraft,
+    getSignatureId: () => draft.signatureId,
+    setBody(value) {
+      draft.textBody = displayText(value, 'message body', 500_000);
+      draft.htmlBody = '';
+      bodyInput.value = draft.textBody;
+      markEdited();
+      return getDraft();
+    },
     setAttachments,
     setSenders,
     setValidation,
@@ -684,13 +702,16 @@ export function createEmailBatchReview(options = {}) {
   const sender = safeSender(options.sender, 0);
   const messages = options.messages.map((item, index) => {
     if (!isRecord(item)) fail('messages[' + index + '] must be an object.');
-    const to = Array.isArray(item.to) ? item.to.map((recipient, recipientIndex) =>
-      safeRecipient(recipient, 'messages[' + index + '].to[' + recipientIndex + ']')) : [];
+    const groups = safeRecipients({ to: item.to || [], cc: item.cc || [], bcc: item.bcc || [] });
+    const textBody = item.textBody === undefined ? item.body : item.textBody;
     return {
       draftId: displayId(item.draftId, 'message draftId'),
-      to,
+      senderId: item.senderId === undefined ? sender.id : displayId(item.senderId, 'message senderId'),
+      to: groups.to,
+      cc: groups.cc,
+      bcc: groups.bcc,
       subject: displayText(item.subject, 'message subject', 255),
-      body: displayText(item.body, 'message body preview', 4000),
+      textBody: displayText(textBody, 'message body preview', 4000),
       attachments: safeAttachments(item.attachments || [])
     };
   });
@@ -700,7 +721,8 @@ export function createEmailBatchReview(options = {}) {
   title.textContent = displayText(options.title, 'batch title', 120) || 'Review email batch';
   const senderText = createElement(document, 'p', 'bd-email-batch__sender');
   senderText.textContent = 'From: ' + sender.emailAddress;
-  const recipientCount = messages.reduce((count, item) => count + item.to.length, 0);
+  const batchId = options.batchId === undefined ? 'email-batch-' + nextComponentId++ : displayId(options.batchId, 'batchId');
+  const recipientCount = messages.reduce((count, item) => count + item.to.length + item.cc.length + item.bcc.length, 0);
   const summary = createElement(document, 'p', 'bd-email-batch__summary');
   summary.textContent = messages.length + ' messages for ' + recipientCount + ' recipients.';
   const limits = createElement(document, 'p', 'bd-email-batch__limits');
@@ -743,7 +765,7 @@ export function createEmailBatchReview(options = {}) {
     const message = messages[currentIndex];
     previewSubject.textContent = message.subject || '(No subject)';
     previewRecipient.textContent = 'To: ' + message.to.map(recipient => recipient.address).join(', ');
-    previewBody.textContent = message.body;
+    previewBody.textContent = message.textBody;
     previousButton.disabled = currentIndex === 0;
     nextButton.disabled = currentIndex >= messages.length - 1;
   }
@@ -776,12 +798,16 @@ export function createEmailBatchReview(options = {}) {
     if (confirmButton.disabled || confirmCheckbox.checked !== true || !options.onConfirm) return;
     options.onConfirm(messages.map(message => ({
       draftId: message.draftId,
+      senderId: message.senderId,
       to: message.to.map(recipient => ({ ...recipient })),
+      cc: message.cc.map(recipient => ({ ...recipient })),
+      bcc: message.bcc.map(recipient => ({ ...recipient })),
       subject: message.subject,
-      body: message.body,
+      textBody: message.textBody,
       attachments: message.attachments.map(item => ({ ...item }))
     })), {
       confirmed: true,
+      batchId,
       senderId: sender.id,
       messageCount: messages.length,
       recipientCount
@@ -878,9 +904,12 @@ export function createEmailBatchReview(options = {}) {
     getMessages() {
       return messages.map(message => ({
         draftId: message.draftId,
+        senderId: message.senderId,
         to: message.to.map(recipient => ({ ...recipient })),
+        cc: message.cc.map(recipient => ({ ...recipient })),
+        bcc: message.bcc.map(recipient => ({ ...recipient })),
         subject: message.subject,
-        body: message.body,
+        textBody: message.textBody,
         attachments: message.attachments.map(item => ({ ...item }))
       }));
     },
