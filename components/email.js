@@ -251,7 +251,7 @@ export function createEmailComposer(options = {}) {
   accountActions.append(manageAccountsButton);
 
   const noAccountNotice = createElement(document, 'p', 'bd-email-composer__notice', 'no-account-notice');
-  noAccountNotice.textContent = 'Connect an existing email account to send from Brightdesk. This does not create a Brightdesk account.';
+  noAccountNotice.textContent = 'No email provider is connected inside Brightdesk. You can still create a draft in your default mail app below, then review and send it there.';
   noAccountNotice.hidden = senders.length > 0;
 
   const defaultMailNotice = createElement(document, 'p', 'bd-email-composer__notice');
