@@ -78,6 +78,6 @@ Family and installed-face selectors, point size, weight, italic and each availab
 
 ## Verification
 
-Run `npm run verify` with Node.js **24.22.2**. The test suite covers metadata normalization, preservation of Microsoft family names, duplicate family handling, invalid metadata rejection, CSS-family escaping, accessible labels, installed-face selection, variable-axis updates, preserving/clamping selections after a local catalogue refresh, catalogue-only font availability, download gating, Brightdesk update callback handling, local-ready precedence, live preview updates and the empty state.
+Run `npm run verify` with Node.js **26.14.0**. The test suite covers metadata normalization, preservation of Microsoft family names, duplicate family handling, invalid metadata rejection, CSS-family escaping, accessible labels, installed-face selection, variable-axis updates, preserving/clamping selections after a local catalogue refresh, catalogue-only font availability, download gating, Brightdesk update callback handling, local-ready precedence, live preview updates and the empty state.
 
 The component is a shared foundation only. Product integrations, OS-native builds, real desktop rendering, assistive-technology checks, international-script shaping and full Windows/macOS/Linux verification remain separate acceptance gates.
