@@ -107,3 +107,18 @@ Load `css/tokens.css` before `css/placeholder.css`, then import `createPlacehold
 ## Development runtime
 
 The Brightdesk Design System build and quality checks use **Node.js 26.14.0 LTS**, pinned consistently in the manifest, lockfile and GitHub Actions.
+
+## Shared Email presentation components
+
+The first shared Email composer and batch-review presentation components are developed in `components/email.js` with token-based styles in `css/email.css`.
+
+- `createEmailComposer()` provides sender selection, To/Cc/Bcc fields and chips, subject/body, optional signature selection, attachment metadata, validation/status announcements, review preview and a separate explicit Send confirmation.
+- `createEmailBatchReview()` provides a per-message preview, sender/recipient summary, bounded batch confirmation, progress, per-message outcomes and pause/resume/cancel-unsent callbacks.
+- Provider capability limits are reflected in the UI. Existing Cc/Bcc recipients are not silently hidden if the selected sender cannot support them; preview is blocked until unsupported entries are removed.
+- The component consumes safe sender/attachment display metadata and host callbacks only. It does not authenticate, store credentials, read files, make network requests or deliver email.
+- Provider validation and confirmation binding belong to the trusted product process and the shared Common-Libs contract. Actual provider delivery belongs to the separately reviewed Brightdesk-Engine runtime proposal.
+- Use `@conz20/brightdesk-design-system/email` and load `css/tokens.css` before `css/email.css`. Desktop products must vendor the exact reviewed source commit locally; do not load the package from a registry at runtime.
+
+See `docs/EMAIL_COMPONENTS.md` for the API, integration example, security boundary and acceptance requirements, and `tests/email.test.mjs` for component behavior coverage.
+
+This work remains a draft source implementation only. Component/test source snapshot `e8c0405c14aafb668829c3de1de28bc4b4a89dc0` passed GitHub-hosted verification on Node.js 26.14.0: 50 tests passed, 0 failed, 0 skipped. Subsequent changes to the README and Email component guide are documentation-only. This does not prove a live provider connection or actual email delivery. Real Electron visual review, keyboard/screen-reader acceptance and packaged Windows/macOS/Linux consumer integration are still required.
