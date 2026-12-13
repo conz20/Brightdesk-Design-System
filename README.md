@@ -126,3 +126,9 @@ The first shared Email composer and batch-review presentation components are dev
 See `docs/EMAIL_COMPONENTS.md` for the API, integration example, security boundary and acceptance requirements, and `tests/email.test.mjs` for component behavior coverage.
 
 This work remains a draft source implementation only. Component/test source snapshot `e8c0405c14aafb668829c3de1de28bc4b4a89dc0` passed GitHub-hosted verification on Node.js 26.14.0: 50 tests passed, 0 failed, 0 skipped. Subsequent changes to the README and Email component guide are documentation-only. This does not prove a live provider connection or actual email delivery. Real Electron visual review, keyboard/screen-reader acceptance and packaged Windows/macOS/Linux consumer integration are still required.
+## Optional cross-browser baseline
+
+- `css/normalize.css` contains the unbranded normalize.css v8.0.1 browser baseline copied from the ArtCraft v0.41.1 source snapshot.
+- It is an optional, explicit stylesheet. It is **not** loaded automatically by `tokens.css`, `motion.css` or any Brightdesk product.
+- Products should inspect their own reset and form-control styles before opting in; this older baseline includes legacy browser rules and is not a replacement for product-specific accessibility or layout testing.
+- The original normalize.css MIT licence and Nicolas Gallagher / Jonathan Neal copyright are retained in [licenses/normalize.css-MIT.txt](licenses/normalize.css-MIT.txt) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
