@@ -71,6 +71,14 @@ Brightdesk uses original product names, icons, colour relationships, layouts and
 
 The canonical tokens and product-window shell are now defined in this repository. Consumer integration is reviewed in the individual product repositories; this repository alone does not prove that all ten products have adopted the system.
 
+
+## Optional formatting colour palette
+
+- `css/formatting-palette.css` provides 242 neutral, locally bundled swatches for document text, fills, borders, highlights and charts.
+- It is optional and is not imported by `tokens.css`; workspace colours and product-specific `--bd-accent` values remain unchanged.
+- Family names, ordering, product-use boundaries and accessibility responsibilities are documented in [FORMATTING_COLOR_PALETTE.md](docs/FORMATTING_COLOR_PALETTE.md).
+- The complete upstream MIT licence and source attribution are retained in `licenses/artcraft-solid-colors-MIT.txt` and `THIRD_PARTY_NOTICES.md`.
+
 ## Typography controls
 
 The shared local typography picker is implemented in `components/font-picker.js` and `css/font-picker.css`:

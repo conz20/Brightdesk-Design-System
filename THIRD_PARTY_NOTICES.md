@@ -23,3 +23,14 @@ This is a standalone browser baseline only. It is not automatically loaded by th
 - Only the two generic loading indicators were selected. Product colours, theme tokens, logos and all other ArtCraft styles were excluded.
 
 The stylesheet is optional and is not globally imported. The visible status text remains the accessible source of meaning; the dots should be marked decorative with `aria-hidden="true"`.
+
+
+## Optional document-formatting colour swatches
+
+- Source snapshot: `storytold/artcraft`, tag `artcraft-v0.41.1`, immutable commit `07ebde1454d4bc99f0d9add90618fb4d871f6b1d`.
+- Source file: `frontend/libs/components/video-editor/src/lib/data/colors/solid.ts` (blob `8a946df4d9d3def774fd5835f6582bc54b495cd2`).
+- Brightdesk adaptation: `css/formatting-palette.css` and `docs/FORMATTING_COLOR_PALETTE.md`.
+- Original copyright: Copyright (c) 2026 ArtCraft Team and the ArtCraft contributors.
+- Licence: MIT. The complete source licence is retained in `licenses/artcraft-solid-colors-MIT.txt`.
+
+Only the 242 solid swatch values are carried into a neutral Brightdesk formatting namespace. The stylesheet is opt-in and does not replace Brightdesk workspace tokens, product accents, theme styling or any branded artwork.
