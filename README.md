@@ -83,14 +83,15 @@ The canonical tokens and product-window shell are now defined in this repository
 
 The shared local typography picker is implemented in `components/font-picker.js` and `css/font-picker.css`:
 
-- It consumes normalized, locally discovered system-font metadata from Brightdesk-Type-Preview. It does not enumerate fonts itself, read or install files, make network requests, or bundle font binaries.
+- It consumes the combined local collection from Brightdesk-Type-Preview: approved Brightdesk-Fonts families plus fonts actually installed on the operating system. It does not enumerate fonts itself, read or install files, make network requests, or bundle font binaries.
 - It preserves exact operating-system family and face names, and coalesces repeated family records without discarding distinct installed faces.
 - It exposes the installed faces for the selected family and creates accessible range controls for declared variable-font axes. The weight axis is represented by the weight input and included in the returned axis settings.
 - It provides point size, weight, italic, editable specimen text and a live local preview.
-- An empty system-font collection produces an explicit empty state rather than silently substituting a family.
-- `docs/TYPOGRAPHY_CONTROLS.md` documents the integration API and privacy/accessibility boundary; `tests/font-picker.test.js` covers the component without third-party dependencies.
+- Catalogue-only families remain visible in the same alphabetical list with a `Download required` state; controls stay disabled until the host confirms local installation. A user-triggered `onDownload` callback delegates to the host's Brightdesk-controlled update flow. The picker never downloads or installs files itself.
+- The host must verify the signed package manifest, licence/redistribution permissions, version and SHA-256 file hashes before updating its trusted local font store.
+- `docs/TYPOGRAPHY_CONTROLS.md` documents the integration API and privacy/accessibility boundary; `tests/font-picker.test.js` covers the component without third-party dependencies. The metadata hand-off is tracked in [Type Preview PR #5](https://github.com/conz20/Brightdesk-Type-Preview/pull/5) and [Fonts PR #17](https://github.com/conz20/Brightdesk-Fonts/pull/17).
 
-Load `css/tokens.css` before `css/font-picker.css`, and call `createFontPicker({ document, collection, onChange })` with the normalized collection returned by Type Preview. Product integration is not yet complete. Pages ribbon wiring, real Electron rendering, assistive-technology checks, complex-script shaping, and native verification on Windows/macOS/Linux remain separate gates.
+Load `css/tokens.css` before `css/font-picker.css`, and call `createFontPicker({ document, collection, onChange, onDownload })` with the normalized collection returned by Type Preview. Product integration is not yet complete. Pages ribbon wiring, real Electron rendering, assistive-technology checks, complex-script shaping, and native verification on Windows/macOS/Linux remain separate gates.
 
 The base shared picker is in `feature/font-picker-system-discovery-2026-11-09`. Installed-face and variable-axis controls are developed in `feature/font-picker-face-and-axis-controls-2026-11-09`. Focused behavioural checks passed in the authoring environment; the new branch still requires the repository's Node.js 26.14.0 `npm run verify` check before it is test-gated.
 
