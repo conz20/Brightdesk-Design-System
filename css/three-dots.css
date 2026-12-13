@@ -1,0 +1,199 @@
+/*!
+ * three-dots v0.3.2
+ * Original library: https://github.com/nzbin/three-dots/tree/v0.3.2
+ * Copyright (c) 2018 Zongbin
+ * Licence: MIT; see ../licenses/three-dots-MIT.txt.
+ *
+ * Brightdesk adaptation:
+ * - Brightdesk-prefixed classes avoid collisions with consumer styles.
+ * - currentColor inherits the active product theme.
+ * - reduced-motion users receive a static indicator instead of animation.
+ */
+
+.bd-dot-typing,
+.bd-dot-bricks {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: currentColor;
+  color: currentColor;
+  vertical-align: middle;
+}
+
+.bd-dot-typing {
+  position: relative;
+  left: -9999px;
+  box-shadow:
+    9984px 0 0 0 currentColor,
+    9999px 0 0 0 currentColor,
+    10014px 0 0 0 currentColor;
+  animation: bd-dot-typing 1.5s infinite linear;
+}
+
+@keyframes bd-dot-typing {
+  0% {
+    box-shadow:
+      9984px 0 0 0 currentColor,
+      9999px 0 0 0 currentColor,
+      10014px 0 0 0 currentColor;
+  }
+
+  16.667% {
+    box-shadow:
+      9984px -10px 0 0 currentColor,
+      9999px 0 0 0 currentColor,
+      10014px 0 0 0 currentColor;
+  }
+
+  33.333% {
+    box-shadow:
+      9984px 0 0 0 currentColor,
+      9999px 0 0 0 currentColor,
+      10014px 0 0 0 currentColor;
+  }
+
+  50% {
+    box-shadow:
+      9984px 0 0 0 currentColor,
+      9999px -10px 0 0 currentColor,
+      10014px 0 0 0 currentColor;
+  }
+
+  66.667% {
+    box-shadow:
+      9984px 0 0 0 currentColor,
+      9999px 0 0 0 currentColor,
+      10014px 0 0 0 currentColor;
+  }
+
+  83.333% {
+    box-shadow:
+      9984px 0 0 0 currentColor,
+      9999px 0 0 0 currentColor,
+      10014px -10px 0 0 currentColor;
+  }
+
+  100% {
+    box-shadow:
+      9984px 0 0 0 currentColor,
+      9999px 0 0 0 currentColor,
+      10014px 0 0 0 currentColor;
+  }
+}
+
+.bd-dot-bricks {
+  position: relative;
+  top: 8px;
+  left: -9999px;
+  box-shadow:
+    9991px -16px 0 0 currentColor,
+    9991px 0 0 0 currentColor,
+    10007px 0 0 0 currentColor;
+  animation: bd-dot-bricks 2s infinite ease;
+}
+
+@keyframes bd-dot-bricks {
+  0% {
+    box-shadow:
+      9991px -16px 0 0 currentColor,
+      9991px 0 0 0 currentColor,
+      10007px 0 0 0 currentColor;
+  }
+
+  8.333% {
+    box-shadow:
+      10007px -16px 0 0 currentColor,
+      9991px 0 0 0 currentColor,
+      10007px 0 0 0 currentColor;
+  }
+
+  16.667% {
+    box-shadow:
+      10007px -16px 0 0 currentColor,
+      9991px -16px 0 0 currentColor,
+      10007px 0 0 0 currentColor;
+  }
+
+  25% {
+    box-shadow:
+      10007px -16px 0 0 currentColor,
+      9991px -16px 0 0 currentColor,
+      9991px 0 0 0 currentColor;
+  }
+
+  33.333% {
+    box-shadow:
+      10007px 0 0 0 currentColor,
+      9991px -16px 0 0 currentColor,
+      9991px 0 0 0 currentColor;
+  }
+
+  41.667% {
+    box-shadow:
+      10007px 0 0 0 currentColor,
+      10007px -16px 0 0 currentColor,
+      9991px 0 0 0 currentColor;
+  }
+
+  50% {
+    box-shadow:
+      10007px 0 0 0 currentColor,
+      10007px -16px 0 0 currentColor,
+      9991px -16px 0 0 currentColor;
+  }
+
+  58.333% {
+    box-shadow:
+      9991px 0 0 0 currentColor,
+      10007px -16px 0 0 currentColor,
+      9991px -16px 0 0 currentColor;
+  }
+
+  66.667% {
+    box-shadow:
+      9991px 0 0 0 currentColor,
+      10007px 0 0 0 currentColor,
+      9991px -16px 0 0 currentColor;
+  }
+
+  75% {
+    box-shadow:
+      9991px 0 0 0 currentColor,
+      10007px 0 0 0 currentColor,
+      10007px -16px 0 0 currentColor;
+  }
+
+  83.333% {
+    box-shadow:
+      9991px -16px 0 0 currentColor,
+      10007px 0 0 0 currentColor,
+      10007px -16px 0 0 currentColor;
+  }
+
+  91.667% {
+    box-shadow:
+      9991px -16px 0 0 currentColor,
+      9991px 0 0 0 currentColor,
+      10007px -16px 0 0 currentColor;
+  }
+
+  100% {
+    box-shadow:
+      9991px -16px 0 0 currentColor,
+      9991px 0 0 0 currentColor,
+      10007px 0 0 0 currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-dot-typing,
+  .bd-dot-bricks {
+    left: 0;
+    top: 0;
+    animation: none !important;
+    box-shadow:
+      15px 0 0 0 currentColor,
+      30px 0 0 0 currentColor;
+  }
+}
