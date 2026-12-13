@@ -139,3 +139,10 @@ This work remains a draft source implementation only. Component/test source snap
 components/form-controls.js provides framework-neutral Brightdesk controls for buttons, checkboxes, switches, labelled inputs, selects, keyboard-accessible tabs, tooltips, status messages, loading/progress feedback and local file-drop zones. It uses native DOM controls, existing Brightdesk tokens and no React/Tailwind runtime. Load css/tokens.css before css/form-controls.css; usage and safety are documented in docs/FORM_CONTROLS.md and covered by tests/form-controls.test.mjs.
 
 The file picker's accept list is a user-interface hint only. Product code must perform its own local signature, size and format validation before reading or importing files.
+
+
+## Optional loading indicators
+
+- `css/three-dots.css` provides the optional, Brightdesk-prefixed typing and bricks dot animations.
+- [Loading-dot usage and accessibility](docs/LOADING_DOT_INDICATORS.md) covers the visible status text, decorative markup and reduced-motion fallback.
+- The stylesheet inherits `currentColor`, is not loaded globally and requires no JavaScript or network access. Its original MIT attribution and licence are retained in `THIRD_PARTY_NOTICES.md` and `licenses/three-dots-MIT.txt`.
