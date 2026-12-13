@@ -132,3 +132,10 @@ This work remains a draft source implementation only. Component/test source snap
 - It is an optional, explicit stylesheet. It is **not** loaded automatically by `tokens.css`, `motion.css` or any Brightdesk product.
 - Products should inspect their own reset and form-control styles before opting in; this older baseline includes legacy browser rules and is not a replacement for product-specific accessibility or layout testing.
 - The original normalize.css MIT licence and Nicolas Gallagher / Jonathan Neal copyright are retained in [licenses/normalize.css-MIT.txt](licenses/normalize.css-MIT.txt) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+
+## Shared form and interaction controls
+
+components/form-controls.js provides framework-neutral Brightdesk controls for buttons, checkboxes, switches, labelled inputs, selects, keyboard-accessible tabs, tooltips, status messages, loading/progress feedback and local file-drop zones. It uses native DOM controls, existing Brightdesk tokens and no React/Tailwind runtime. Load css/tokens.css before css/form-controls.css; usage and safety are documented in docs/FORM_CONTROLS.md and covered by tests/form-controls.test.mjs.
+
+The file picker's accept list is a user-interface hint only. Product code must perform its own local signature, size and format validation before reading or importing files.
