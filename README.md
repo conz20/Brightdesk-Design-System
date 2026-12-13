@@ -17,6 +17,10 @@ The canonical visual foundation for the ten Brightdesk Office Suite products.
 
 The shared stylesheet is copied into each product's packaged source tree. It is not loaded from a network service at runtime. Consumer repositories must be updated and verified separately.
 
+## Local background-work presentation
+
+The shared UI guidance for queued, running, progress, success, failure, cancellation and interrupted states is in [LOCAL_WORK_PROGRESS_PRESENTATION.md](docs/LOCAL_WORK_PROGRESS_PRESENTATION.md). It reuses this repository's existing motion tokens and reduced-motion rules; job execution, persistence and recovery remain with Common-Libs and the consuming product. See the [portfolio hand-off map](https://github.com/conz20/Brightdesk-suite/blob/main/docs/architecture/REPOSITORY_HANDOFF_MAP.md).
+
 ## Product-window behaviour
 
 Each individual product edition receives its product identity from its existing launch argument. In that mode, the window:
