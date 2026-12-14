@@ -89,9 +89,9 @@ The shared local typography picker is implemented in `components/font-picker.js`
 - It provides point size, weight, italic, editable specimen text and a live local preview.
 - Catalogue-only families remain visible in the same alphabetical list with a `Download required` state; controls stay disabled until the host confirms local installation. A user-triggered `onDownload` callback delegates to the host's Brightdesk-controlled update flow. The picker never downloads or installs files itself.
 - The host must verify the signed package manifest, licence/redistribution permissions, version and SHA-256 file hashes before updating its trusted local font store.
-- `docs/TYPOGRAPHY_CONTROLS.md` documents the integration API and privacy/accessibility boundary; `tests/font-picker.test.js` covers the component without third-party dependencies. The metadata hand-off is now merged to `main` in [Brightdesk-Type-Preview PR #5](https://github.com/conz20/Brightdesk-Type-Preview/pull/5) and [Brightdesk-Fonts PR #17](https://github.com/conz20/Brightdesk-Fonts/pull/17).
+- `docs/TYPOGRAPHY_CONTROLS.md` documents the integration API and privacy/accessibility boundary; `tests/font-picker.test.js` covers the component without third-party dependencies. The metadata hand-off is merged to `main` in [Brightdesk-Type-Preview PR #5](https://github.com/conz20/Brightdesk-Type-Preview/pull/5) and [Brightdesk-Fonts PR #17](https://github.com/conz20/Brightdesk-Fonts/pull/17).
 
-Load `css/tokens.css` before `css/font-picker.css`, and call `createFontPicker({ document, collection, onChange, onDownload })` with the normalized collection returned by Type Preview. Product integration is not yet complete. Pages ribbon wiring, real Electron rendering, assistive-technology checks, complex-script shaping, and native verification on Windows/macOS/Linux remain separate gates.
+Load `css/tokens.css` before `css/font-picker.css`, and call `createFontPicker({ document, collection, onChange, onDownload })` with the normalized collection returned by Type Preview. Pages, Sheets and Decks currently have product-owned font controls; Notes has a product-owned selector proposed in an open PR. A repository search found no product imports of the shared `createFontPicker` yet. Its adoption, real Electron rendering with the shared component, assistive-technology checks, complex-script shaping and native verification on Windows/macOS/Linux remain separate gates.
 
 The base shared picker is in `feature/font-picker-system-discovery-2026-11-09`. Installed-face and variable-axis controls are developed in `feature/font-picker-face-and-axis-controls-2026-11-09`. Focused behavioural checks passed in the authoring environment; the new branch still requires the repository's Node.js 26.14.0 `npm run verify` check before it is test-gated.
 
@@ -102,7 +102,7 @@ The reusable design-system JavaScript and CSS sources are prepared as the scoped
 
 Publishing is release-gated. Pull requests and ordinary pushes run quality checks only. An explicitly published GitHub Release with a `v*` tag triggers `.github/workflows/publish-github-package.yml`, which reruns the Node.js 26.14.0 verification suite before publishing with the repository-scoped `GITHUB_TOKEN`. No personal access token or external registry credential is stored.
 
-The GitHub package is an additional developer/CI distribution route. Brightdesk desktop products continue to use checked-in local copies of shared CSS and JavaScript so installed products remain offline-capable and do not require a package registry at runtime. This setup does not publish the package or create the Brightdesk 0.1.0 product release.
+The GitHub package is an additional developer/CI distribution route, but no GitHub Package release has been published and no product dependency is pinned to it. Product font CSS and font files are currently checked into the individual app repositories for offline installation. The shared picker source has not yet been vendored/imported into a product. This setup does not publish the package or create the Brightdesk 0.1.0 product release.
 
 
 ## Placeholder components
