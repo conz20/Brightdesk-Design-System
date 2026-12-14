@@ -732,8 +732,8 @@ test('preserves real font categories and collection tags when normalizing family
   assert.equal(result.length, 1);
   assert.equal(result[0].familyName, 'Playfair Display');
   assert.equal(result[0].category, 'Serif');
-  assert.deepEqual(result[0].collections, ['Serif', 'Display and Decorative', 'Editorial']);
-  assert.deepEqual(result[0].faces.map(face => face.faceName), ['Playfair Display Regular', 'Playfair Display Italic']);
+  assert.deepEqual(result[0].collections, ['Display and Decorative', 'Editorial', 'Serif']);
+  assert.deepEqual(result[0].faces.map(face => face.faceName), ['Playfair Display Italic', 'Playfair Display Regular']);
 });
 
 test('searches font family names and filters the shared picker by Brightdesk collection', () => {
