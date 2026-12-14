@@ -25,6 +25,22 @@ Each catalogue family can include:
 - `availability: "download-required"` when its package is listed but has not yet been downloaded;
 - `packageId` and `version` for a `download-required` family. These are opaque Brightdesk package identifiers, never arbitrary URLs or filesystem paths.
 
+### Online and offline browsing
+
+The picker uses a saved catalogue collection in both modes. The host supplies `connectionMode: "online"` or `connectionMode: "offline"`; the safe default is offline. Search, collection filtering, family discovery and local previews remain available in both modes. Offline mode hides catalogue refresh and disables download and publisher-source actions without removing catalogue entries. Online mode exposes **Check for font updates** only when an `onRefresh` handler is connected; no disabled or misleading refresh action is shown when a product has not integrated a trusted catalogue-update handler. The handler must return a fresh normalized collection only after the host has completed its signed Brightdesk catalogue-update checks. The picker does not make network requests.
+
+The host can change mode after an operating-system/network change with `picker.setConnectionMode("online" | "offline")`. This changes action availability, not the saved catalogue, selected family or locally installed faces. Products must detect connectivity in their trusted host layer and pass the current state; the browser component does not assume that a network is reachable merely because the operating system reports a connection.
+
+### Official publisher source handoff
+
+A family that Brightdesk is not permitted to redistribute can remain discoverable in the catalogue with:
+- `availability: "publisher-source-required"`;
+- `publisherName`, the publisher's display name;
+- `publisherSourceId`, a lowercase, validated opaque ID resolved by the trusted product host;
+- `faces: []` because the font is not installed locally and must not be previewed as if it were.
+
+Such a family is visible with an **Official source** status. It is not selectable and no fallback preview is presented as the requested face. In online mode the **Open official source** action calls `onOpenSource({ familyName, publisherName, publisherSourceId })`. The component deliberately does not accept or forward an arbitrary URL. The host must resolve the source ID through a curated, reviewed publisher allow-list and open the official HTTPS page only after the user's explicit click. Offline mode keeps the entry searchable but disables that action. Brightdesk never proxies, caches, downloads or installs the publisher's files. After the user installs a system font outside Brightdesk, native local font discovery can expose its real faces.
+
 The `catalogue` source defaults families to `download-required`; it must provide a safe `packageId` and `version`. The picker displays the family in the same alphabetical list with a **Download required** label. Until the local font package has been verified and installed, the face selector, typography controls and live preview stay disabled for that family. When combining catalogue records with installed system or bundled fonts, the locally installed records take precedence and only their installed faces are exposed as ready.
 
 The picker delegates a user-triggered request through the optional `onDownload({ familyName, packageId, version })` callback. The host application must route this request through Brightdesk's controlled product-update channel. The picker never makes a network request, accepts a remote URL, or writes font files. The host must validate the signed package manifest, licence/redistribution records, SHA-256 hashes and version before installation. After successful local installation, the host returns a fresh `bundled`/`combined` collection to the callback, or calls `setCollection()` with that refreshed local collection. The picker then makes the installed faces available. Downloads are explicit; downloaded fonts remain usable offline. Always recommend downloading updates in advance for the fastest local use.

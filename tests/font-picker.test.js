@@ -568,6 +568,7 @@ test('shows catalogue fonts before download but blocks their use until installed
   const picker = createFontPicker({
     document: fakeDocument,
     collection: downloadableFontCollection(),
+    connectionMode: 'online',
     onDownload: () => {}
   });
 
@@ -612,6 +613,7 @@ test('requests a Brightdesk font package and refreshes the picker after local in
   const picker = createFontPicker({
     document: fakeDocument,
     collection: downloadableFontCollection(),
+    connectionMode: 'online',
     onDownload(value) {
       request = value;
       return installed;
@@ -686,6 +688,7 @@ test('awaits the Brightdesk package request before exposing a downloaded font', 
   const picker = createFontPicker({
     document: fakeDocument,
     collection: downloadableFontCollection(),
+    connectionMode: 'online',
     onDownload: async () => installed
   });
 

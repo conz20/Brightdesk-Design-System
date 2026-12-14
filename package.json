@@ -32,7 +32,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
-    "check": "node --check components/font-picker.js && node --check tests/font-picker.test.js && node --check tests/motion-foundation.test.mjs && node --check components/placeholder.js && node --check tests/placeholder.test.mjs && node --check components/placeholder.browser.js && node --check tests/placeholder-browser.test.mjs && node --check components/email.js && node --check tests/email.test.mjs && node --check components/form-controls.js && node --check tests/form-controls.test.mjs && node --check tests/formatting-palette.test.mjs",
+    "check": "node --check components/font-picker.js && node --check tests/font-picker.test.js && node --check tests/font-picker-online-offline.test.mjs && node --check tests/motion-foundation.test.mjs && node --check components/placeholder.js && node --check tests/placeholder.test.mjs && node --check components/placeholder.browser.js && node --check tests/placeholder-browser.test.mjs && node --check components/email.js && node --check tests/email.test.mjs && node --check components/form-controls.js && node --check tests/form-controls.test.mjs && node --check tests/formatting-palette.test.mjs",
     "test": "node --test",
     "verify": "npm run check && npm test"
   }
