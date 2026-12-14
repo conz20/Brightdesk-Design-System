@@ -24,6 +24,14 @@
   font-weight: 600;
 }
 
+.bd-font-picker__field--search {
+  flex: 1 1 190px;
+}
+
+.bd-font-picker__field--collection {
+  flex: 1 1 190px;
+}
+
 .bd-font-picker__field--family {
   flex: 1 1 240px;
 }
