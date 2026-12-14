@@ -242,3 +242,16 @@ test('offline transition hides catalogue refresh and disables publisher and Brig
 
   assert.throws(() => picker.setConnectionMode('connected'), /online or offline/i);
 });
+
+
+test('online browsing does not show a catalogue refresh control without a trusted host handler', () => {
+  const picker = createFontPicker({
+    document: fakeDocument,
+    collection: browserCollection(),
+    connectionMode: 'online'
+  });
+
+  assert.equal(picker.element.queryByControl('refresh').hidden, true);
+  assert.equal(picker.element.queryByControl('download').hidden, true);
+  assert.equal(picker.getConnectionMode(), 'online');
+});
