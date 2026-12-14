@@ -75,8 +75,15 @@ export function normalizeFontFamilies(collection) {
   const byName = new Map();
   for (const [familyIndex, family] of collection.families.entries()) {
     if (!isRecord(family)) fail('families[' + familyIndex + '] must be an object.');
-    requireAllowedKeys(family, ['familyName', 'faces', 'availability', 'packageId', 'version'], 'families[' + familyIndex + ']');
+    requireAllowedKeys(family, ['familyName', 'category', 'collections', 'faces', 'availability', 'packageId', 'version'], 'families[' + familyIndex + ']');
     const familyName = requireText(family.familyName, 'families[' + familyIndex + '].familyName');
+    const category = family.category === undefined
+      ? (collection.source === 'system' ? 'System Fonts' : (collection.source === 'bundled' ? 'Bundled Fonts' : 'Other'))
+      : requireText(family.category, 'families[' + familyIndex + '].category');
+    const suppliedCollections = family.collections === undefined
+      ? []
+      : normalizeStringList(family.collections, 'families[' + familyIndex + '].collections');
+    const collections = [...new Set([category, ...suppliedCollections])];
     const availability = family.availability || (collection.source === 'catalogue' ? 'download-required' : 'ready');
     if (!['ready', 'download-required'].includes(availability)) {
       fail('families[' + familyIndex + '].availability must be ready or download-required.');
@@ -103,6 +110,8 @@ export function normalizeFontFamilies(collection) {
     if (!normalized) {
       normalized = {
         familyName,
+        category,
+        collections: new Set(collections),
         faces: [],
         availability,
         packageId,
@@ -110,18 +119,23 @@ export function normalizeFontFamilies(collection) {
         _faceKeys: new Set()
       };
       byName.set(key, normalized);
-    } else if (availability === 'ready') {
-      if (normalized.availability === 'download-required') {
+    } else {
+      for (const item of collections) normalized.collections.add(item);
+      if (normalized.category === 'Other' && category !== 'Other') normalized.category = category;
+      if (availability === 'ready' && normalized.availability === 'download-required') {
         normalized.faces = [];
         normalized._faceKeys.clear();
       }
-      normalized.availability = 'ready';
-      delete normalized.packageId;
-      delete normalized.version;
-    } else if (normalized.availability === 'ready') {
-      includeFaces = false;
-    } else if (normalized.packageId !== packageId || normalized.version !== version) {
-      fail('duplicate catalogue family records have conflicting Brightdesk package identities.');
+      }
+      if (availability === 'ready') {
+        normalized.availability = 'ready';
+        delete normalized.packageId;
+        delete normalized.version;
+      } else if (normalized.availability === 'ready') {
+        includeFaces = false;
+      } else if (normalized.packageId !== packageId || normalized.version !== version) {
+        fail('duplicate catalogue family records have conflicting Brightdesk package identities.');
+      }
     }
 
     for (const [faceIndex, face] of family.faces.entries()) {
@@ -201,8 +215,10 @@ export function normalizeFontFamilies(collection) {
   }
 
   return [...byName.values()]
-    .map(({ familyName, faces, availability, packageId, version }) => ({
+    .map(({ familyName, category, collections, faces, availability, packageId, version }) => ({
       familyName,
+      category,
+      collections: [...collections].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })),
       faces: faces.sort((a, b) => a.style.localeCompare(b.style) || a.weight - b.weight || a.faceName.localeCompare(b.faceName)),
       ...(availability === 'download-required' ? { availability, packageId, version } : {})
     }))
@@ -281,6 +297,10 @@ export function createFontPicker({
   root.setAttribute('aria-label', 'Typography controls');
 
   const controls = createElement(document, 'div', 'bd-font-picker__controls');
+  const searchInput = createElement(document, 'input', 'bd-font-picker__search', 'search');
+  searchInput.type = 'search';
+  searchInput.maxLength = 120;
+  const collectionSelect = createElement(document, 'select', 'bd-font-picker__collection', 'collection');
   const familySelect = createElement(document, 'select', 'bd-font-picker__family', 'family');
   const faceSelect = createElement(document, 'select', 'bd-font-picker__face', 'face');
   const axisControls = createElement(document, 'div', 'bd-font-picker__axes', 'axes');
@@ -319,6 +339,8 @@ export function createFontPicker({
   preview.setAttribute('aria-live', 'polite');
 
   controls.append(
+    createLabel(document, 'Search fonts', searchInput, 'bd-font-picker__field bd-font-picker__field--search'),
+    createLabel(document, 'Font collection', collectionSelect, 'bd-font-picker__field bd-font-picker__field--collection'),
     createLabel(document, 'Font family', familySelect, 'bd-font-picker__field bd-font-picker__field--family'),
     createLabel(document, 'Installed font face', faceSelect, 'bd-font-picker__field bd-font-picker__field--face'),
     createLabel(document, 'Font size (points)', sizeInput, 'bd-font-picker__field'),
@@ -339,6 +361,35 @@ export function createFontPicker({
 
   function selectedFamily() {
     return families.find(family => family.familyName === familySelect.value) || null;
+  }
+
+  function filteredFamilies() {
+    const query = searchInput.value.trim().normalize('NFKC').toLocaleLowerCase('en');
+    const selectedCollection = collectionSelect.value;
+    return families.filter(family => {
+      const categories = [family.category, ...(family.collections || [])];
+      const matchesCollection = !selectedCollection || selectedCollection === 'all' || categories.includes(selectedCollection);
+      const searchable = [family.familyName, family.category, ...(family.collections || [])].join(' ').normalize('NFKC').toLocaleLowerCase('en');
+      return matchesCollection && (!query || searchable.includes(query));
+    });
+  }
+
+  function rebuildCollectionOptions(preferredCollection = collectionSelect.value) {
+    const available = [...new Set(families.flatMap(family => [family.category, ...(family.collections || [])]))]
+      .sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+    collectionSelect.replaceChildren();
+    const all = createElement(document, 'option');
+    all.value = 'all';
+    all.textContent = 'All collections';
+    collectionSelect.append(all);
+    for (const name of available) {
+      const option = createElement(document, 'option');
+      option.value = name;
+      option.textContent = name;
+      collectionSelect.append(option);
+    }
+    collectionSelect.disabled = available.length === 0;
+    collectionSelect.value = available.includes(preferredCollection) ? preferredCollection : 'all';
   }
 
   function selectedFace() {
@@ -462,7 +513,8 @@ export function createFontPicker({
 
   function rebuildFamilyOptions(preferredFamily, preferred = {}) {
     familySelect.replaceChildren();
-    for (const family of families) {
+    const visibleFamilies = filteredFamilies();
+    for (const family of visibleFamilies) {
       const option = createElement(document, 'option');
       option.value = family.familyName;
       option.textContent = family.availability === 'download-required'
@@ -471,10 +523,10 @@ export function createFontPicker({
       familySelect.append(option);
     }
 
-    if (families.length === 0) {
+    if (visibleFamilies.length === 0) {
       const option = createElement(document, 'option');
       option.value = '';
-      option.textContent = 'No installed fonts found';
+      option.textContent = families.length === 0 ? 'No fonts available' : 'No matching fonts';
       familySelect.append(option);
       familySelect.value = '';
       familySelect.disabled = true;
@@ -485,7 +537,7 @@ export function createFontPicker({
     }
 
     familySelect.disabled = false;
-    const selected = families.find(family => family.familyName === preferredFamily) || families[0];
+    const selected = visibleFamilies.find(family => family.familyName === preferredFamily) || visibleFamilies[0];
     familySelect.value = selected.familyName;
     rebuildFaceOptions(preferred);
   }
@@ -527,7 +579,9 @@ export function createFontPicker({
 
     if (!hasFamily) {
       availabilityStatus.hidden = true;
-      preview.textContent = 'No installed fonts were found.';
+      preview.textContent = families.length === 0
+        ? 'No installed fonts were found.'
+        : 'No fonts match the current search or collection filter.';
       preview.style.fontFamily = '';
       preview.style.fontSize = '';
       preview.style.fontWeight = '';
@@ -575,6 +629,7 @@ export function createFontPicker({
   function setCollection(nextCollection) {
     const previous = currentValue();
     families = normalizeFontFamilies(nextCollection);
+    rebuildCollectionOptions();
     rebuildFamilyOptions(previous.familyName, previous);
     apply(false);
     return currentValue();
@@ -626,6 +681,14 @@ export function createFontPicker({
     }
   }
 
+  searchInput.addEventListener('input', () => {
+    rebuildFamilyOptions(currentValue().familyName, currentValue());
+    apply(false);
+  });
+  collectionSelect.addEventListener('change', () => {
+    rebuildFamilyOptions(currentValue().familyName, currentValue());
+    apply(false);
+  });
   familySelect.addEventListener('change', () => {
     rebuildFaceOptions();
     update();
@@ -642,6 +705,7 @@ export function createFontPicker({
     : families[0] && families[0].familyName;
   sizeInput.value = String(boundedInteger(initialValue.fontSizePt === undefined ? 12 : initialValue.fontSizePt, MIN_FONT_SIZE, MAX_FONT_SIZE, 12));
   specimenInput.value = typeof initialValue.text === 'string' ? initialValue.text.slice(0, 240) : DEFAULT_SPECIMEN;
+  rebuildCollectionOptions();
   rebuildFamilyOptions(initialFamily, {
     faceName: initialValue.faceName,
     style: initialValue.style === undefined ? 'normal' : initialValue.style,
