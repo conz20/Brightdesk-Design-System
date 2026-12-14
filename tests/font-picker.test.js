@@ -708,3 +708,129 @@ test('keeps catalogue-only fonts visible but disables downloading when no Bright
   assert.equal(picker.element.queryByControl('download').disabled, true);
   assert.match(picker.element.queryByControl('availability').textContent, /Brightdesk updates/);
 });
+
+
+test('preserves real font categories and collection tags when normalizing family metadata', () => {
+  const result = normalizeFontFamilies({
+    source: 'combined',
+    families: [
+      {
+        familyName: 'Playfair Display',
+        category: 'Serif',
+        collections: ['Serif', 'Display and Decorative'],
+        faces: [{ faceName: 'Playfair Display Regular', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+      },
+      {
+        familyName: 'playfair display',
+        category: 'Serif',
+        collections: ['Editorial', 'Serif'],
+        faces: [{ faceName: 'Playfair Display Italic', style: 'italic', weight: 400, italic: true, oblique: false, axes: [] }]
+      }
+    ]
+  });
+
+  assert.equal(result.length, 1);
+  assert.equal(result[0].familyName, 'Playfair Display');
+  assert.equal(result[0].category, 'Serif');
+  assert.deepEqual(result[0].collections, ['Display and Decorative', 'Editorial', 'Serif']);
+  assert.deepEqual(result[0].faces.map(face => face.faceName), ['Playfair Display Italic', 'Playfair Display Regular']);
+});
+
+test('searches font family names and filters the shared picker by Brightdesk collection', () => {
+  const picker = createFontPicker({
+    document: fakeDocument,
+    collection: {
+      source: 'combined',
+      families: [
+        {
+          familyName: 'Aptos',
+          category: 'System Fonts',
+          collections: ['System Fonts', 'Microsoft Compatibility'],
+          faces: [{ faceName: 'Aptos', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+        },
+        {
+          familyName: 'Inter',
+          category: 'Sans Serif',
+          collections: ['Sans Serif'],
+          faces: [{ faceName: 'Inter Regular', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+        },
+        {
+          familyName: 'Playfair Display',
+          category: 'Serif',
+          collections: ['Serif', 'Display and Decorative'],
+          faces: [{ faceName: 'Playfair Display Regular', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+        }
+      ]
+    }
+  });
+
+  const search = picker.element.queryByControl('search');
+  const collection = picker.element.queryByControl('collection');
+  const family = picker.element.queryByControl('family');
+
+  assert.equal(search.attributes['aria-label'], 'Search fonts');
+  assert.equal(collection.attributes['aria-label'], 'Font collection');
+  assert.deepEqual(family.children.map(option => option.value), ['Aptos', 'Inter', 'Playfair Display']);
+
+  search.value = 'playfair';
+  search.dispatch('input');
+  assert.deepEqual(family.children.map(option => option.value), ['Playfair Display']);
+
+  search.value = '';
+  search.dispatch('input');
+  collection.value = 'Sans Serif';
+  collection.dispatch('change');
+  assert.deepEqual(family.children.map(option => option.value), ['Inter']);
+  assert.equal(family.value, 'Inter');
+
+  collection.value = 'all';
+  collection.dispatch('change');
+  search.value = 'microsoft';
+  search.dispatch('input');
+  assert.deepEqual(family.children.map(option => option.value), ['Aptos']);
+});
+
+
+test('merges system-installed font availability without replacing the canonical family category', () => {
+  const result = normalizeFontFamilies({
+    source: 'combined',
+    families: [
+      {
+        familyName: 'Inter',
+        category: 'Sans Serif',
+        collections: ['Sans Serif', 'Variable Fonts'],
+        faces: [{ faceName: 'Inter Regular', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+      },
+      {
+        familyName: 'inter',
+        category: 'System Fonts',
+        collections: ['System Fonts'],
+        faces: [{ faceName: 'Inter Local', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+      }
+    ]
+  });
+  assert.equal(result.length, 1);
+  assert.equal(result[0].category, 'Sans Serif');
+  assert.ok(result[0].collections.includes('System Fonts'));
+  assert.deepEqual(result[0].faces.map(face => face.faceName), ['Inter Local', 'Inter Regular']);
+});
+
+test('rejects conflicting specific primary categories for duplicate family records', () => {
+  assert.throws(() => normalizeFontFamilies({
+    source: 'combined',
+    families: [
+      {
+        familyName: 'Example Type',
+        category: 'Serif',
+        collections: ['Serif'],
+        faces: [{ faceName: 'Example Serif', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+      },
+      {
+        familyName: 'Example Type',
+        category: 'Sans Serif',
+        collections: ['Sans Serif'],
+        faces: [{ faceName: 'Example Sans', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+      }
+    ]
+  }), /conflicting primary categories/i);
+});
