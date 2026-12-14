@@ -398,7 +398,7 @@ export function createFontPicker({
   const refreshButton = createElement(document, 'button', 'bd-font-picker__download bd-font-picker__refresh', 'refresh');
   refreshButton.type = 'button';
   refreshButton.textContent = 'Check for font updates';
-  refreshButton.hidden = currentConnectionMode !== 'online';
+  refreshButton.hidden = currentConnectionMode !== 'online' || !onRefresh;
 
   const sourceButton = createElement(document, 'button', 'bd-font-picker__download bd-font-picker__source', 'open-source');
   sourceButton.type = 'button';
@@ -444,8 +444,8 @@ export function createFontPicker({
     connectionStatus.textContent = currentConnectionMode === 'online'
       ? 'Online — browsing the saved font catalogue. Check for updates to discover more fonts.'
       : 'Offline — browsing the saved font catalogue. Search and preview locally available fonts.';
-    refreshButton.hidden = currentConnectionMode !== 'online';
-    refreshButton.disabled = currentConnectionMode !== 'online' || !onRefresh || pendingRefresh;
+    refreshButton.hidden = currentConnectionMode !== 'online' || !onRefresh;
+    refreshButton.disabled = currentConnectionMode !== 'online' || pendingRefresh;
   }
 
   function familyCollections(family) {
