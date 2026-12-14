@@ -121,7 +121,16 @@ export function normalizeFontFamilies(collection) {
       byName.set(key, normalized);
     } else {
       for (const item of collections) normalized._collections.add(item);
-      if (!normalized.category && category) normalized.category = category;
+      if (category && normalized.category && category !== normalized.category) {
+        const existingIsGeneric = normalized.category === 'Other' || normalized.category === 'System Fonts';
+        const incomingIsGeneric = category === 'Other' || category === 'System Fonts';
+        if (!existingIsGeneric && !incomingIsGeneric) {
+          fail('duplicate family records have conflicting primary categories: ' + familyName + '.');
+        }
+        if (existingIsGeneric && !incomingIsGeneric) normalized.category = category;
+      } else if (!normalized.category && category) {
+        normalized.category = category;
+      }
       if (availability === 'ready' && normalized.availability === 'download-required') {
         normalized.faces = [];
         normalized._faceKeys.clear();
