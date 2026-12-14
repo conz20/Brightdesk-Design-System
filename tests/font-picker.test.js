@@ -789,3 +789,48 @@ test('searches font family names and filters the shared picker by Brightdesk col
   search.dispatch('input');
   assert.deepEqual(family.children.map(option => option.value), ['Aptos']);
 });
+
+
+test('merges system-installed font availability without replacing the canonical family category', () => {
+  const result = normalizeFontFamilies({
+    source: 'combined',
+    families: [
+      {
+        familyName: 'Inter',
+        category: 'Sans Serif',
+        collections: ['Sans Serif', 'Variable Fonts'],
+        faces: [{ faceName: 'Inter Regular', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+      },
+      {
+        familyName: 'inter',
+        category: 'System Fonts',
+        collections: ['System Fonts'],
+        faces: [{ faceName: 'Inter Local', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+      }
+    ]
+  });
+  assert.equal(result.length, 1);
+  assert.equal(result[0].category, 'Sans Serif');
+  assert.ok(result[0].collections.includes('System Fonts'));
+  assert.deepEqual(result[0].faces.map(face => face.faceName), ['Inter Local', 'Inter Regular']);
+});
+
+test('rejects conflicting specific primary categories for duplicate family records', () => {
+  assert.throws(() => normalizeFontFamilies({
+    source: 'combined',
+    families: [
+      {
+        familyName: 'Example Type',
+        category: 'Serif',
+        collections: ['Serif'],
+        faces: [{ faceName: 'Example Serif', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+      },
+      {
+        familyName: 'Example Type',
+        category: 'Sans Serif',
+        collections: ['Sans Serif'],
+        faces: [{ faceName: 'Example Sans', style: 'normal', weight: 400, italic: false, oblique: false, axes: [] }]
+      }
+    ]
+  }), /conflicting primary categories/i);
+});
