@@ -50,6 +50,8 @@
   font-size: 14px;
 }
 
+.bd-font-picker__field--search input,
+.bd-font-picker__field--collection select,
 .bd-font-picker__field--family select,
 .bd-font-picker__specimen-field input {
   width: 100%;
