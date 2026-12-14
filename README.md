@@ -85,6 +85,7 @@ The shared local typography picker is implemented in `components/font-picker.js`
 
 - It consumes the combined local collection from Brightdesk-Type-Preview: approved Brightdesk-Fonts families plus fonts actually installed on the operating system. It does not enumerate fonts itself, read or install files, make network requests, or bundle font binaries.
 - It preserves exact operating-system family and face names, and coalesces repeated family records without discarding distinct installed faces.
+- It preserves primary category and collection tags from the canonical catalogue, adds a searchable family field and a collection filter (for example Sans Serif, Serif, Display, Handwriting, Monospace, Variable Fonts and International and Script-specific), and leaves unknown categories explicit rather than guessing from filenames.
 - It exposes the installed faces for the selected family and creates accessible range controls for declared variable-font axes. The weight axis is represented by the weight input and included in the returned axis settings.
 - It provides point size, weight, italic, editable specimen text and a live local preview.
 - Catalogue-only families remain visible in the same alphabetical list with a `Download required` state; controls stay disabled until the host confirms local installation. A user-triggered `onDownload` callback delegates to the host's Brightdesk-controlled update flow. The picker never downloads or installs files itself.
