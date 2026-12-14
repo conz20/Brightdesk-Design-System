@@ -215,7 +215,7 @@ test('online mode can refresh the catalogue and delegates external publisher ope
   await request;
   assert.equal(refreshCount, 1);
   assert.ok(picker.element.queryByControl('family').children.some(option => option.value === 'Noto Serif'));
-  assert.match(picker.element.queryByControl('availability').textContent, /updated/i);
+  assert.match(picker.element.queryByControl('availability').textContent, /refreshed/i);
 });
 
 test('offline transition hides catalogue refresh and disables publisher and Brightdesk downloads', () => {
