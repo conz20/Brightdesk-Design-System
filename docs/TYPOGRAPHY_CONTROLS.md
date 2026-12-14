@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Brightdesk-Design-System owns the shared, framework-neutral typography controls used by the ten Brightdesk products. The component is a local UI layer; it does not enumerate the operating system, read font files, install fonts, or make network requests.
+Brightdesk-Design-System owns the shared, framework-neutral typography control intended for adoption by the ten Brightdesk products. As of 14 December 2026, no product repository imports `createFontPicker`; Pages, Sheets and Decks currently use product-owned font selectors, and Notes has a selector proposed in an open PR. The component is a local UI layer; it does not enumerate the operating system, read font files, install fonts, or make network requests.
 
 ## Current font-discovery contract
 
