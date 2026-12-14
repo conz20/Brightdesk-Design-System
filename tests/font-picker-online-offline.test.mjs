@@ -253,5 +253,7 @@ test('online browsing does not show a catalogue refresh control without a truste
 
   assert.equal(picker.element.queryByControl('refresh').hidden, true);
   assert.equal(picker.element.queryByControl('download').hidden, true);
+  assert.match(picker.element.queryByControl('connection-status').textContent, /updates are not connected/i);
+  assert.doesNotMatch(picker.element.queryByControl('connection-status').textContent, /check for updates/i);
   assert.equal(picker.getConnectionMode(), 'online');
 });
