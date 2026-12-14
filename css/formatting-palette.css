@@ -1,0 +1,294 @@
+/*
+ * Optional Brightdesk formatting swatches.
+ * These values are for document formatting (text, fills, borders and charts),
+ * not workspace chrome, product accents or the Brightdesk brand palette.
+ * This file is not imported by tokens.css or loaded automatically.
+ */
+:root {
+  --bd-format-color-white: #ffffff;
+  --bd-format-color-black: #000000;
+
+  /* Red — light to dark, source order */
+  --bd-format-color-red-01: #ffe2e2;
+  --bd-format-color-red-02: #ffc9c9;
+  --bd-format-color-red-03: #ffa2a2;
+  --bd-format-color-red-04: #ff6467;
+  --bd-format-color-red-05: #fb2c36;
+  --bd-format-color-red-06: #e7000b;
+  --bd-format-color-red-07: #c10007;
+  --bd-format-color-red-08: #9f0712;
+  --bd-format-color-red-09: #82181a;
+  --bd-format-color-red-10: #460809;
+
+  /* Orange — light to dark, source order */
+  --bd-format-color-orange-01: #fff7ed;
+  --bd-format-color-orange-02: #ffedd4;
+  --bd-format-color-orange-03: #ffd6a7;
+  --bd-format-color-orange-04: #ffb86a;
+  --bd-format-color-orange-05: #ff8904;
+  --bd-format-color-orange-06: #ff6900;
+  --bd-format-color-orange-07: #f54900;
+  --bd-format-color-orange-08: #ca3500;
+  --bd-format-color-orange-09: #9f2d00;
+  --bd-format-color-orange-10: #7e2a0c;
+  --bd-format-color-orange-11: #441306;
+
+  /* Amber — light to dark, source order */
+  --bd-format-color-amber-01: #fffbeb;
+  --bd-format-color-amber-02: #fef3c6;
+  --bd-format-color-amber-03: #fee685;
+  --bd-format-color-amber-04: #ffd230;
+  --bd-format-color-amber-05: #ffb900;
+  --bd-format-color-amber-06: #fe9a00;
+  --bd-format-color-amber-07: #e17100;
+  --bd-format-color-amber-08: #bb4d00;
+  --bd-format-color-amber-09: #973c00;
+  --bd-format-color-amber-10: #7b3306;
+  --bd-format-color-amber-11: #461901;
+
+  /* Yellow — light to dark, source order */
+  --bd-format-color-yellow-01: #fefce8;
+  --bd-format-color-yellow-02: #fef9c2;
+  --bd-format-color-yellow-03: #fff085;
+  --bd-format-color-yellow-04: #ffdf20;
+  --bd-format-color-yellow-05: #fdc700;
+  --bd-format-color-yellow-06: #f0b100;
+  --bd-format-color-yellow-07: #d08700;
+  --bd-format-color-yellow-08: #a65f00;
+  --bd-format-color-yellow-09: #894b00;
+  --bd-format-color-yellow-10: #733e0a;
+  --bd-format-color-yellow-11: #432004;
+
+  /* Lime — light to dark, source order */
+  --bd-format-color-lime-01: #f7fee7;
+  --bd-format-color-lime-02: #ecfcca;
+  --bd-format-color-lime-03: #d8f999;
+  --bd-format-color-lime-04: #bbf451;
+  --bd-format-color-lime-05: #9ae600;
+  --bd-format-color-lime-06: #7ccf00;
+  --bd-format-color-lime-07: #5ea500;
+  --bd-format-color-lime-08: #497d00;
+  --bd-format-color-lime-09: #3c6300;
+  --bd-format-color-lime-10: #35530e;
+  --bd-format-color-lime-11: #192e03;
+
+  /* Green — light to dark, source order */
+  --bd-format-color-green-01: #f0fdf4;
+  --bd-format-color-green-02: #dcfce7;
+  --bd-format-color-green-03: #b9f8cf;
+  --bd-format-color-green-04: #7bf1a8;
+  --bd-format-color-green-05: #05df72;
+  --bd-format-color-green-06: #00c950;
+  --bd-format-color-green-07: #00a63e;
+  --bd-format-color-green-08: #008236;
+  --bd-format-color-green-09: #016630;
+  --bd-format-color-green-10: #0d542b;
+  --bd-format-color-green-11: #032e15;
+
+  /* Emerald — light to dark, source order */
+  --bd-format-color-emerald-01: #ecfdf5;
+  --bd-format-color-emerald-02: #d0fae5;
+  --bd-format-color-emerald-03: #a4f4cf;
+  --bd-format-color-emerald-04: #5ee9b5;
+  --bd-format-color-emerald-05: #00d492;
+  --bd-format-color-emerald-06: #00bc7d;
+  --bd-format-color-emerald-07: #009966;
+  --bd-format-color-emerald-08: #007a55;
+  --bd-format-color-emerald-09: #006045;
+  --bd-format-color-emerald-10: #004f3b;
+  --bd-format-color-emerald-11: #002c22;
+
+  /* Teal — light to dark, source order */
+  --bd-format-color-teal-01: #f0fdfa;
+  --bd-format-color-teal-02: #cbfbf1;
+  --bd-format-color-teal-03: #96f7e4;
+  --bd-format-color-teal-04: #46ecd5;
+  --bd-format-color-teal-05: #00d5be;
+  --bd-format-color-teal-06: #00bba7;
+  --bd-format-color-teal-07: #009689;
+  --bd-format-color-teal-08: #00786f;
+  --bd-format-color-teal-09: #005f5a;
+  --bd-format-color-teal-10: #0b4f4a;
+  --bd-format-color-teal-11: #022f2e;
+
+  /* Cyan — light to dark, source order */
+  --bd-format-color-cyan-01: #ecfeff;
+  --bd-format-color-cyan-02: #cefafe;
+  --bd-format-color-cyan-03: #a2f4fd;
+  --bd-format-color-cyan-04: #53eafd;
+  --bd-format-color-cyan-05: #00d3f2;
+  --bd-format-color-cyan-06: #00b8db;
+  --bd-format-color-cyan-07: #0092b8;
+  --bd-format-color-cyan-08: #007595;
+  --bd-format-color-cyan-09: #005f78;
+  --bd-format-color-cyan-10: #104e64;
+  --bd-format-color-cyan-11: #053345;
+
+  /* Sky — light to dark, source order */
+  --bd-format-color-sky-01: #f0f9ff;
+  --bd-format-color-sky-02: #dff2fe;
+  --bd-format-color-sky-03: #b8e6fe;
+  --bd-format-color-sky-04: #74d4ff;
+  --bd-format-color-sky-05: #00bcff;
+  --bd-format-color-sky-06: #00a6f4;
+  --bd-format-color-sky-07: #0084d1;
+  --bd-format-color-sky-08: #0069a8;
+  --bd-format-color-sky-09: #00598a;
+  --bd-format-color-sky-10: #024a70;
+  --bd-format-color-sky-11: #052f4a;
+
+  /* Blue — light to dark, source order */
+  --bd-format-color-blue-01: #eff6ff;
+  --bd-format-color-blue-02: #dbeafe;
+  --bd-format-color-blue-03: #bedbff;
+  --bd-format-color-blue-04: #8ec5ff;
+  --bd-format-color-blue-05: #51a2ff;
+  --bd-format-color-blue-06: #2b7fff;
+  --bd-format-color-blue-07: #155dfc;
+  --bd-format-color-blue-08: #1447e6;
+  --bd-format-color-blue-09: #193cb8;
+  --bd-format-color-blue-10: #1c398e;
+  --bd-format-color-blue-11: #162456;
+
+  /* Indigo — light to dark, source order */
+  --bd-format-color-indigo-01: #eef2ff;
+  --bd-format-color-indigo-02: #e0e7ff;
+  --bd-format-color-indigo-03: #c6d2ff;
+  --bd-format-color-indigo-04: #a3b3ff;
+  --bd-format-color-indigo-05: #7c86ff;
+  --bd-format-color-indigo-06: #615fff;
+  --bd-format-color-indigo-07: #4f39f6;
+  --bd-format-color-indigo-08: #432dd7;
+  --bd-format-color-indigo-09: #372aac;
+  --bd-format-color-indigo-10: #312c85;
+  --bd-format-color-indigo-11: #1e1a4d;
+
+  /* Violet — light to dark, source order */
+  --bd-format-color-violet-01: #f5f3ff;
+  --bd-format-color-violet-02: #ede9fe;
+  --bd-format-color-violet-03: #ddd6ff;
+  --bd-format-color-violet-04: #c4b4ff;
+  --bd-format-color-violet-05: #a684ff;
+  --bd-format-color-violet-06: #8e51ff;
+  --bd-format-color-violet-07: #7f22fe;
+  --bd-format-color-violet-08: #7008e7;
+  --bd-format-color-violet-09: #5d0ec0;
+  --bd-format-color-violet-10: #4d179a;
+  --bd-format-color-violet-11: #2f0d68;
+
+  /* Purple — light to dark, source order */
+  --bd-format-color-purple-01: #faf5ff;
+  --bd-format-color-purple-02: #f3e8ff;
+  --bd-format-color-purple-03: #e9d4ff;
+  --bd-format-color-purple-04: #dab2ff;
+  --bd-format-color-purple-05: #c27aff;
+  --bd-format-color-purple-06: #ad46ff;
+  --bd-format-color-purple-07: #9810fa;
+  --bd-format-color-purple-08: #8200db;
+  --bd-format-color-purple-09: #6e11b0;
+  --bd-format-color-purple-10: #59168b;
+  --bd-format-color-purple-11: #3c0366;
+
+  /* Fuchsia — light to dark, source order */
+  --bd-format-color-fuchsia-01: #fdf4ff;
+  --bd-format-color-fuchsia-02: #fae8ff;
+  --bd-format-color-fuchsia-03: #f6cfff;
+  --bd-format-color-fuchsia-04: #f4a8ff;
+  --bd-format-color-fuchsia-05: #ed6aff;
+  --bd-format-color-fuchsia-06: #e12afb;
+  --bd-format-color-fuchsia-07: #c800de;
+  --bd-format-color-fuchsia-08: #a800b7;
+  --bd-format-color-fuchsia-09: #8a0194;
+  --bd-format-color-fuchsia-10: #721378;
+  --bd-format-color-fuchsia-11: #4b004f;
+
+  /* Pink — light to dark, source order */
+  --bd-format-color-pink-01: #fdf2f8;
+  --bd-format-color-pink-02: #fce7f3;
+  --bd-format-color-pink-03: #fccee8;
+  --bd-format-color-pink-04: #fda5d5;
+  --bd-format-color-pink-05: #fb64b6;
+  --bd-format-color-pink-06: #f6339a;
+  --bd-format-color-pink-07: #e60076;
+  --bd-format-color-pink-08: #c6005c;
+  --bd-format-color-pink-09: #a3004c;
+  --bd-format-color-pink-10: #861043;
+  --bd-format-color-pink-11: #510424;
+
+  /* Rose — light to dark, source order */
+  --bd-format-color-rose-01: #fff1f2;
+  --bd-format-color-rose-02: #ffe4e6;
+  --bd-format-color-rose-03: #ffccd3;
+  --bd-format-color-rose-04: #ffa1ad;
+  --bd-format-color-rose-05: #ff637e;
+  --bd-format-color-rose-06: #ff2056;
+  --bd-format-color-rose-07: #ec003f;
+  --bd-format-color-rose-08: #c70036;
+  --bd-format-color-rose-09: #a50036;
+  --bd-format-color-rose-10: #8b0836;
+  --bd-format-color-rose-11: #4d0218;
+
+  /* Slate — light to dark, source order */
+  --bd-format-color-slate-01: #f8fafc;
+  --bd-format-color-slate-02: #f1f5f9;
+  --bd-format-color-slate-03: #e2e8f0;
+  --bd-format-color-slate-04: #cad5e2;
+  --bd-format-color-slate-05: #90a1b9;
+  --bd-format-color-slate-06: #62748e;
+  --bd-format-color-slate-07: #45556c;
+  --bd-format-color-slate-08: #314158;
+  --bd-format-color-slate-09: #1d293d;
+  --bd-format-color-slate-10: #0f172b;
+  --bd-format-color-slate-11: #020618;
+
+  /* Gray — light to dark, source order */
+  --bd-format-color-gray-01: #f9fafb;
+  --bd-format-color-gray-02: #f3f4f6;
+  --bd-format-color-gray-03: #e5e7eb;
+  --bd-format-color-gray-04: #d1d5dc;
+  --bd-format-color-gray-05: #99a1af;
+  --bd-format-color-gray-06: #6a7282;
+  --bd-format-color-gray-07: #4a5565;
+  --bd-format-color-gray-08: #364153;
+  --bd-format-color-gray-09: #1e2939;
+  --bd-format-color-gray-10: #101828;
+  --bd-format-color-gray-11: #030712;
+
+  /* Zinc — light to dark, source order */
+  --bd-format-color-zinc-01: #fafafa;
+  --bd-format-color-zinc-02: #f4f4f5;
+  --bd-format-color-zinc-03: #e4e4e7;
+  --bd-format-color-zinc-04: #d4d4d8;
+  --bd-format-color-zinc-05: #9f9fa9;
+  --bd-format-color-zinc-06: #71717b;
+  --bd-format-color-zinc-07: #52525c;
+  --bd-format-color-zinc-08: #3f3f46;
+  --bd-format-color-zinc-09: #27272a;
+  --bd-format-color-zinc-10: #18181b;
+  --bd-format-color-zinc-11: #09090b;
+
+  /* Neutral — light to dark, source order */
+  --bd-format-color-neutral-01: #f5f5f5;
+  --bd-format-color-neutral-02: #e5e5e5;
+  --bd-format-color-neutral-03: #d4d4d4;
+  --bd-format-color-neutral-04: #a1a1a1;
+  --bd-format-color-neutral-05: #737373;
+  --bd-format-color-neutral-06: #525252;
+  --bd-format-color-neutral-07: #404040;
+  --bd-format-color-neutral-08: #262626;
+  --bd-format-color-neutral-09: #171717;
+  --bd-format-color-neutral-10: #0a0a0a;
+
+  /* Stone — light to dark, source order */
+  --bd-format-color-stone-01: #fafaf9;
+  --bd-format-color-stone-02: #f5f5f4;
+  --bd-format-color-stone-03: #e7e5e4;
+  --bd-format-color-stone-04: #d6d3d1;
+  --bd-format-color-stone-05: #a6a09b;
+  --bd-format-color-stone-06: #79716b;
+  --bd-format-color-stone-07: #57534d;
+  --bd-format-color-stone-08: #44403b;
+  --bd-format-color-stone-09: #292524;
+  --bd-format-color-stone-10: #1c1917;
+  --bd-format-color-stone-11: #0c0a09;
+}

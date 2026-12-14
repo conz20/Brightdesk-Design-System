@@ -17,6 +17,10 @@ The canonical visual foundation for the ten Brightdesk Office Suite products.
 
 The shared stylesheet is copied into each product's packaged source tree. It is not loaded from a network service at runtime. Consumer repositories must be updated and verified separately.
 
+## Local background-work presentation
+
+The shared UI guidance for queued, running, progress, success, failure, cancellation and interrupted states is in [LOCAL_WORK_PROGRESS_PRESENTATION.md](docs/LOCAL_WORK_PROGRESS_PRESENTATION.md). It reuses this repository's existing motion tokens and reduced-motion rules; job execution, persistence and recovery remain with Common-Libs and the consuming product. See the [portfolio hand-off map](https://github.com/conz20/Brightdesk-suite/blob/main/docs/architecture/REPOSITORY_HANDOFF_MAP.md).
+
 ## Product-window behaviour
 
 Each individual product edition receives its product identity from its existing launch argument. In that mode, the window:
@@ -67,18 +71,28 @@ Brightdesk uses original product names, icons, colour relationships, layouts and
 
 The canonical tokens and product-window shell are now defined in this repository. Consumer integration is reviewed in the individual product repositories; this repository alone does not prove that all ten products have adopted the system.
 
+
+## Optional formatting colour palette
+
+- `css/formatting-palette.css` provides 242 neutral, locally bundled swatches for document text, fills, borders, highlights and charts.
+- It is optional and is not imported by `tokens.css`; workspace colours and product-specific `--bd-accent` values remain unchanged.
+- Family names, ordering, product-use boundaries and accessibility responsibilities are documented in [FORMATTING_COLOR_PALETTE.md](docs/FORMATTING_COLOR_PALETTE.md).
+- The complete upstream MIT licence and source attribution are retained in `licenses/artcraft-solid-colors-MIT.txt` and `THIRD_PARTY_NOTICES.md`.
+
 ## Typography controls
 
 The shared local typography picker is implemented in `components/font-picker.js` and `css/font-picker.css`:
 
-- It consumes normalized, locally discovered system-font metadata from Brightdesk-Type-Preview. It does not enumerate fonts itself, read or install files, make network requests, or bundle font binaries.
+- It consumes the combined local collection from Brightdesk-Type-Preview: approved Brightdesk-Fonts families plus fonts actually installed on the operating system. It does not enumerate fonts itself, read or install files, make network requests, or bundle font binaries.
 - It preserves exact operating-system family and face names, and coalesces repeated family records without discarding distinct installed faces.
+- It preserves primary category and collection tags from the canonical catalogue, adds a searchable family field and a collection filter (for example Sans Serif, Serif, Display, Handwriting, Monospace, Variable Fonts and International and Script-specific), and leaves unknown categories explicit rather than guessing from filenames.
 - It exposes the installed faces for the selected family and creates accessible range controls for declared variable-font axes. The weight axis is represented by the weight input and included in the returned axis settings.
 - It provides point size, weight, italic, editable specimen text and a live local preview.
-- An empty system-font collection produces an explicit empty state rather than silently substituting a family.
-- `docs/TYPOGRAPHY_CONTROLS.md` documents the integration API and privacy/accessibility boundary; `tests/font-picker.test.js` covers the component without third-party dependencies.
+- Catalogue-only families remain visible in the same alphabetical list with a `Download required` state; controls stay disabled until the host confirms local installation. A user-triggered `onDownload` callback delegates to the host's Brightdesk-controlled update flow. The picker never downloads or installs files itself.
+- The host must verify the signed package manifest, licence/redistribution permissions, version and SHA-256 file hashes before updating its trusted local font store.
+- `docs/TYPOGRAPHY_CONTROLS.md` documents the integration API and privacy/accessibility boundary; `tests/font-picker.test.js` covers the component without third-party dependencies. The metadata hand-off is merged to `main` in [Brightdesk-Type-Preview PR #5](https://github.com/conz20/Brightdesk-Type-Preview/pull/5) and [Brightdesk-Fonts PR #17](https://github.com/conz20/Brightdesk-Fonts/pull/17).
 
-Load `css/tokens.css` before `css/font-picker.css`, and call `createFontPicker({ document, collection, onChange })` with the normalized collection returned by Type Preview. Product integration is not yet complete. Pages ribbon wiring, real Electron rendering, assistive-technology checks, complex-script shaping, and native verification on Windows/macOS/Linux remain separate gates.
+Load `css/tokens.css` before `css/font-picker.css`, and call `createFontPicker({ document, collection, onChange, onDownload })` with the normalized collection returned by Type Preview. Pages, Sheets and Decks currently have product-owned font controls; Notes has a product-owned selector proposed in an open PR. A repository search found no product imports of the shared `createFontPicker` yet. Its adoption, real Electron rendering with the shared component, assistive-technology checks, complex-script shaping and native verification on Windows/macOS/Linux remain separate gates.
 
 The base shared picker is in `feature/font-picker-system-discovery-2026-11-09`. Installed-face and variable-axis controls are developed in `feature/font-picker-face-and-axis-controls-2026-11-09`. Focused behavioural checks passed in the authoring environment; the new branch still requires the repository's Node.js 26.14.0 `npm run verify` check before it is test-gated.
 
@@ -89,7 +103,7 @@ The reusable design-system JavaScript and CSS sources are prepared as the scoped
 
 Publishing is release-gated. Pull requests and ordinary pushes run quality checks only. An explicitly published GitHub Release with a `v*` tag triggers `.github/workflows/publish-github-package.yml`, which reruns the Node.js 26.14.0 verification suite before publishing with the repository-scoped `GITHUB_TOKEN`. No personal access token or external registry credential is stored.
 
-The GitHub package is an additional developer/CI distribution route. Brightdesk desktop products continue to use checked-in local copies of shared CSS and JavaScript so installed products remain offline-capable and do not require a package registry at runtime. This setup does not publish the package or create the Brightdesk 0.1.0 product release.
+The GitHub package is an additional developer/CI distribution route, but no GitHub Package release has been published and no product dependency is pinned to it. Product font CSS and font files are currently checked into the individual app repositories for offline installation. The shared picker source has not yet been vendored/imported into a product. This setup does not publish the package or create the Brightdesk 0.1.0 product release.
 
 
 ## Placeholder components
@@ -122,9 +136,29 @@ The first shared Email composer and batch-review presentation components are dev
 See `docs/EMAIL_COMPONENTS.md` for the API, integration example, security boundary and acceptance requirements, and `tests/email.test.mjs` for component behavior coverage.
 
 This work remains a draft source implementation only. Component/test source snapshot `e8c0405c14aafb668829c3de1de28bc4b4a89dc0` passed GitHub-hosted verification on Node.js 26.14.0: 50 tests passed, 0 failed, 0 skipped. Subsequent changes to the README and Email component guide are documentation-only. This does not prove a live provider connection or actual email delivery. Real Electron visual review, keyboard/screen-reader acceptance and packaged Windows/macOS/Linux consumer integration are still required.
+## Optional cross-browser baseline
+
+- `css/normalize.css` contains the unbranded normalize.css v8.0.1 browser baseline copied from the ArtCraft v0.41.1 source snapshot.
+- It is an optional, explicit stylesheet. It is **not** loaded automatically by `tokens.css`, `motion.css` or any Brightdesk product.
+- Products should inspect their own reset and form-control styles before opting in; this older baseline includes legacy browser rules and is not a replacement for product-specific accessibility or layout testing.
+- The original normalize.css MIT licence and Nicolas Gallagher / Jonathan Neal copyright are retained in [licenses/normalize.css-MIT.txt](licenses/normalize.css-MIT.txt) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+
+## Shared form and interaction controls
+
+components/form-controls.js provides framework-neutral Brightdesk controls for buttons, checkboxes, switches, labelled inputs, selects, keyboard-accessible tabs, tooltips, status messages, loading/progress feedback and local file-drop zones. It uses native DOM controls, existing Brightdesk tokens and no React/Tailwind runtime. Load css/tokens.css before css/form-controls.css; usage and safety are documented in docs/FORM_CONTROLS.md and covered by tests/form-controls.test.mjs.
+
+The file picker's accept list is a user-interface hint only. Product code must perform its own local signature, size and format validation before reading or importing files.
+
+
+## Optional loading indicators
+
+- `css/three-dots.css` provides the optional, Brightdesk-prefixed typing and bricks dot animations.
+- [Loading-dot usage and accessibility](docs/LOADING_DOT_INDICATORS.md) covers the visible status text, decorative markup and reduced-motion fallback.
+- The stylesheet inherits `currentColor`, is not loaded globally and requires no JavaScript or network access. Its original MIT attribution and licence are retained in `THIRD_PARTY_NOTICES.md` and `licenses/three-dots-MIT.txt`.
 
 ## Project #4 activity notifications
 
-This repository's GitHub Actions workflow can send a minimal activity notification to the Brightdesk Project #4 monitor in `Brightdesk-Assets`. It covers approved repository activity events, including issues, pull requests, reviews, checks, releases and completed workflows. The sender runs on GitHub-hosted runners with read-only `GITHUB_TOKEN` permissions and uses the separate `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN` secret only to notify `Brightdesk-Assets`. Payloads contain the approved repository name and activity category, not issue or pull-request text, commit messages, file paths, check output, artifacts or customer content.
+This repository's GitHub Actions workflow sends minimal activity notifications to the Brightdesk Project #4 monitor in `Brightdesk-Assets`. It covers approved repository events, including issues, pull requests, reviews, checks, releases and completed workflows. The sender runs on GitHub-hosted runners with read-only `GITHUB_TOKEN` permissions and uses the separate `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN` secret only to notify `Brightdesk-Assets`. Payloads contain the approved repository name and activity category, not issue or pull-request text, commit messages, file paths, check output, artifacts or customer content.
 
 This is maintainer-only automation, not a customer-facing feature or runtime dependency. Delivery remains inactive until the owner configures the dispatch secret and verifies an end-to-end event.
