@@ -78,12 +78,12 @@ export function normalizeFontFamilies(collection) {
     requireAllowedKeys(family, ['familyName', 'category', 'collections', 'faces', 'availability', 'packageId', 'version'], 'families[' + familyIndex + ']');
     const familyName = requireText(family.familyName, 'families[' + familyIndex + '].familyName');
     const category = family.category === undefined
-      ? (collection.source === 'system' ? 'System Fonts' : (collection.source === 'bundled' ? 'Bundled Fonts' : 'Other'))
+      ? undefined
       : requireText(family.category, 'families[' + familyIndex + '].category');
     const suppliedCollections = family.collections === undefined
       ? []
       : normalizeStringList(family.collections, 'families[' + familyIndex + '].collections');
-    const collections = [...new Set([category, ...suppliedCollections])];
+    const collections = [...new Set([...(category ? [category] : []), ...suppliedCollections])];
     const availability = family.availability || (collection.source === 'catalogue' ? 'download-required' : 'ready');
     if (!['ready', 'download-required'].includes(availability)) {
       fail('families[' + familyIndex + '].availability must be ready or download-required.');
@@ -110,8 +110,8 @@ export function normalizeFontFamilies(collection) {
     if (!normalized) {
       normalized = {
         familyName,
-        category,
-        collections: new Set(collections),
+        ...(category ? { category } : {}),
+        _collections: new Set(collections),
         faces: [],
         availability,
         packageId,
@@ -120,8 +120,8 @@ export function normalizeFontFamilies(collection) {
       };
       byName.set(key, normalized);
     } else {
-      for (const item of collections) normalized.collections.add(item);
-      if (normalized.category === 'Other' && category !== 'Other') normalized.category = category;
+      for (const item of collections) normalized._collections.add(item);
+      if (!normalized.category && category) normalized.category = category;
       if (availability === 'ready' && normalized.availability === 'download-required') {
         normalized.faces = [];
         normalized._faceKeys.clear();
@@ -214,10 +214,10 @@ export function normalizeFontFamilies(collection) {
   }
 
   return [...byName.values()]
-    .map(({ familyName, category, collections, faces, availability, packageId, version }) => ({
+    .map(({ familyName, category, _collections, faces, availability, packageId, version }) => ({
       familyName,
-      category,
-      collections: [...collections].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })),
+      ...(category ? { category } : {}),
+      ...(_collections.size ? { collections: [..._collections].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })) } : {}),
       faces: faces.sort((a, b) => a.style.localeCompare(b.style) || a.weight - b.weight || a.faceName.localeCompare(b.faceName)),
       ...(availability === 'download-required' ? { availability, packageId, version } : {})
     }))
@@ -362,19 +362,27 @@ export function createFontPicker({
     return families.find(family => family.familyName === familySelect.value) || null;
   }
 
+  function familyCollections(family) {
+    if (family.collections && family.collections.length) return [...new Set([...(family.category ? [family.category] : []), ...family.collections])];
+    if (family.category) return [family.category];
+    if (collection.source === 'system') return ['System Fonts'];
+    if (collection.source === 'bundled') return ['Bundled Fonts'];
+    return ['Other'];
+  }
+
   function filteredFamilies() {
     const query = searchInput.value.trim().normalize('NFKC').toLocaleLowerCase('en');
     const selectedCollection = collectionSelect.value;
     return families.filter(family => {
-      const categories = [family.category, ...(family.collections || [])];
+      const categories = familyCollections(family);
       const matchesCollection = !selectedCollection || selectedCollection === 'all' || categories.includes(selectedCollection);
-      const searchable = [family.familyName, family.category, ...(family.collections || [])].join(' ').normalize('NFKC').toLocaleLowerCase('en');
+      const searchable = [family.familyName, family.category || '', ...categories].join(' ').normalize('NFKC').toLocaleLowerCase('en');
       return matchesCollection && (!query || searchable.includes(query));
     });
   }
 
   function rebuildCollectionOptions(preferredCollection = collectionSelect.value) {
-    const available = [...new Set(families.flatMap(family => [family.category, ...(family.collections || [])]))]
+    const available = [...new Set(families.flatMap(familyCollections))]
       .sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
     collectionSelect.replaceChildren();
     const all = createElement(document, 'option');
