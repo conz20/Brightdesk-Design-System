@@ -126,7 +126,6 @@ export function normalizeFontFamilies(collection) {
         normalized.faces = [];
         normalized._faceKeys.clear();
       }
-      }
       if (availability === 'ready') {
         normalized.availability = 'ready';
         delete normalized.packageId;
