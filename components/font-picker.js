@@ -288,6 +288,7 @@ export function createFontPicker({
   }
   if (!isRecord(initialValue)) fail('initialValue must be an object.');
 
+  let collectionSource = collection === undefined ? 'system' : collection.source;
   let families = normalizeFontFamilies(collection === undefined
     ? { source: 'system', families: [] }
     : collection);
@@ -365,8 +366,8 @@ export function createFontPicker({
   function familyCollections(family) {
     if (family.collections && family.collections.length) return [...new Set([...(family.category ? [family.category] : []), ...family.collections])];
     if (family.category) return [family.category];
-    if (collection.source === 'system') return ['System Fonts'];
-    if (collection.source === 'bundled') return ['Bundled Fonts'];
+    if (collectionSource === 'system') return ['System Fonts'];
+    if (collectionSource === 'bundled') return ['Bundled Fonts'];
     return ['Other'];
   }
 
@@ -635,7 +636,9 @@ export function createFontPicker({
 
   function setCollection(nextCollection) {
     const previous = currentValue();
-    families = normalizeFontFamilies(nextCollection);
+    const nextFamilies = normalizeFontFamilies(nextCollection);
+    collectionSource = nextCollection.source;
+    families = nextFamilies;
     rebuildCollectionOptions();
     rebuildFamilyOptions(previous.familyName, previous);
     apply(false);
