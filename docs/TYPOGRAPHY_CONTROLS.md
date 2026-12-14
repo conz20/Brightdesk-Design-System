@@ -1,6 +1,6 @@
 # Brightdesk typography controls
 
-**Catalogue hand-off:** [Brightdesk-Type-Preview PR #5](https://github.com/conz20/Brightdesk-Type-Preview/pull/5) supplies the local combined font collection. It is being connected to the verified seed metadata proposed in [Brightdesk-Fonts PR #17](https://github.com/conz20/Brightdesk-Fonts/pull/17), including exact OpenType full names, PostScript names and Reserved Font Names for the eight seed families. These PRs are still drafts; the links describe the intended contract, not a claim that the changes have merged.
+**Catalogue hand-off (14 December 2026):** [Brightdesk-Fonts PR #17](https://github.com/conz20/Brightdesk-Fonts/pull/17) and [Brightdesk-Type-Preview PR #5](https://github.com/conz20/Brightdesk-Type-Preview/pull/5) are merged to their respective `main` branches. The catalogue contains eight seed families (six Google-origin and two ArtCraft-sourced) and matching inspected face metadata. The Type Preview adapter consumes the catalogue and details, and combines catalogue records with local system/bundled records. Their latest merge-head Actions checks did not provide a passing result: GitHub recorded runner ID 0 and zero steps for those checks. The merges are confirmed, but exact-head CI is not claimed as passing.
 
 ## Purpose
 
@@ -82,4 +82,4 @@ Family and installed-face selectors, point size, weight, italic and each availab
 
 Run `npm run verify` with Node.js **26.14.0**. The test suite covers metadata normalization, preservation of Microsoft family names, duplicate family handling, invalid metadata rejection, CSS-family escaping, accessible labels, installed-face selection, variable-axis updates, preserving/clamping selections after a local catalogue refresh, catalogue-only font availability, download gating, Brightdesk update callback handling, local-ready precedence, live preview updates and the empty state.
 
-The component is a shared foundation only. Product integrations, OS-native builds, real desktop rendering, assistive-technology checks, international-script shaping and full Windows/macOS/Linux verification remain separate acceptance gates.
+The component remains a shared foundation; a repository-wide search on 14 December 2026 found no product imports of `createFontPicker` in the ten customer application repositories. Pages, Sheets and Decks currently have product-owned font controls; Notes has a proposed product-owned control in PR #38. The Design System package is not yet published to GitHub Packages and no product dependency is pinned to it. Product integrations, OS-native helper packaging, real desktop rendering, assistive-technology checks, international-script shaping and full Windows/macOS/Linux verification remain separate acceptance gates.
