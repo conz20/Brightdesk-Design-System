@@ -1,5 +1,8 @@
 # Brightdesk Design System
 
+> **Portfolio contract:** This repository follows the [Brightdesk Portfolio Charter](https://github.com/conz20/Brightdesk-suite/blob/main/docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md) alongside its repository-specific requirements.
+
+
 The canonical visual foundation for the ten Brightdesk Office Suite products.
 
 ## Implemented foundations
