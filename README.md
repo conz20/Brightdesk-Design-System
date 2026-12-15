@@ -161,3 +161,9 @@ The file picker's accept list is a user-interface hint only. Product code must p
 - `css/three-dots.css` provides the optional, Brightdesk-prefixed typing and bricks dot animations.
 - [Loading-dot usage and accessibility](docs/LOADING_DOT_INDICATORS.md) covers the visible status text, decorative markup and reduced-motion fallback.
 - The stylesheet inherits `currentColor`, is not loaded globally and requires no JavaScript or network access. Its original MIT attribution and licence are retained in `THIRD_PARTY_NOTICES.md` and `licenses/three-dots-MIT.txt`.
+
+## Project #4 activity notifications
+
+This repository's GitHub Actions workflow sends minimal activity notifications to the Brightdesk Project #4 monitor in `Brightdesk-Assets`. It covers approved repository events, including issues, pull requests, reviews, checks, releases and completed workflows. The sender runs on GitHub-hosted runners with read-only `GITHUB_TOKEN` permissions and uses the separate `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN` secret only to notify `Brightdesk-Assets`. Payloads contain the approved repository name and activity category, not issue or pull-request text, commit messages, file paths, check output, artifacts or customer content.
+
+This is maintainer-only automation, not a customer-facing feature or runtime dependency. Delivery remains inactive until the owner configures the dispatch secret and verifies an end-to-end event.
