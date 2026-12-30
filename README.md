@@ -125,7 +125,7 @@ Load `css/tokens.css` before `css/placeholder.css`, then import `createPlacehold
 
 ## Development runtime
 
-The Brightdesk Design System build and quality checks use **Node.js 26.14.0 LTS**, pinned consistently in the manifest, lockfile and GitHub Actions.
+The Brightdesk Design System build and quality checks use **Node.js 26.15.1 LTS**, pinned consistently in the manifest, lockfile and GitHub Actions.
 
 ## Shared Email presentation components
 
