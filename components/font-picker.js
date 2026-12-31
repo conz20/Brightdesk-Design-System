@@ -435,6 +435,7 @@ export function createFontPicker({
   const pendingDownloads = new Set();
   const pendingPublisherSources = new Set();
   let pendingRefresh = false;
+  let connectionGeneration = 0;
 
   function selectedFamily() {
     return families.find(family => family.familyName === familySelect.value) || null;
@@ -806,11 +807,13 @@ export function createFontPicker({
   async function requestRefresh() {
     if (currentConnectionMode !== 'online' || !onRefresh || pendingRefresh) return;
     pendingRefresh = true;
+    const refreshGeneration = connectionGeneration;
     updateConnectionUi();
     availabilityStatus.hidden = false;
     availabilityStatus.textContent = 'Checking for approved Brightdesk font catalogue updates.';
     try {
       const nextCollection = await onRefresh();
+      if (refreshGeneration !== connectionGeneration || currentConnectionMode !== 'online') return undefined;
       if (!isRecord(nextCollection) || !Array.isArray(nextCollection.families)) {
         fail('onRefresh must return a normalized font collection.');
       }
@@ -819,6 +822,7 @@ export function createFontPicker({
       availabilityStatus.textContent = 'The Brightdesk font catalogue has been refreshed.';
       return nextCollection;
     } catch (error) {
+      if (refreshGeneration !== connectionGeneration || currentConnectionMode !== 'online') return undefined;
       const message = error && typeof error.message === 'string' ? error.message.slice(0, 200) : 'Please try again.';
       availabilityStatus.hidden = false;
       availabilityStatus.textContent = 'Font catalogue refresh failed. ' + message;
@@ -945,7 +949,9 @@ export function createFontPicker({
       return currentConnectionMode;
     },
     setConnectionMode(nextMode) {
-      currentConnectionMode = normalizeConnectionMode(nextMode);
+      const normalizedMode = normalizeConnectionMode(nextMode);
+      if (normalizedMode !== currentConnectionMode) connectionGeneration += 1;
+      currentConnectionMode = normalizedMode;
       updateConnectionUi();
       apply(false);
       return currentConnectionMode;
