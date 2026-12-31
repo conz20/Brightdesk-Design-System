@@ -218,6 +218,36 @@ test('online mode can refresh the catalogue and delegates external publisher ope
   assert.match(picker.element.queryByControl('availability').textContent, /refreshed/i);
 });
 
+test('discards a pending online catalogue refresh when the picker switches offline', async () => {
+  let finishRefresh;
+  const picker = createFontPicker({
+    document: fakeDocument,
+    collection: browserCollection(),
+    connectionMode: 'online',
+    initialValue: { familyName: 'Inter' },
+    onRefresh: () => new Promise(resolve => { finishRefresh = resolve; })
+  });
+
+  const refresh = picker.element.queryByControl('refresh');
+  const pending = refresh.dispatch('click')[0];
+  assert.equal(picker.element.queryByControl('connection-status').textContent.includes('Online'), true);
+
+  picker.setConnectionMode('offline');
+  finishRefresh({
+    source: 'combined',
+    families: [
+      { familyName: 'Inter', category: 'Sans Serif', faces: [localFace] },
+      { familyName: 'Remote Stale Font', category: 'Display', faces: [localFace] }
+    ]
+  });
+  await pending;
+
+  assert.equal(picker.getConnectionMode(), 'offline');
+  assert.equal(picker.element.queryByControl('family').children.some(option => option.value === 'Remote Stale Font'), false);
+  assert.match(picker.element.queryByControl('connection-status').textContent, /Offline/i);
+  assert.doesNotMatch(picker.element.queryByControl('availability').textContent, /refreshed/i);
+});
+
 test('offline transition hides catalogue refresh and disables publisher and Brightdesk downloads', () => {
   const picker = createFontPicker({
     document: fakeDocument,
